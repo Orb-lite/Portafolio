@@ -16,9 +16,7 @@ function normalizeColor(colorStr: string): string {
   if (!colorStr) return colorStr;
   if (
     !colorStr.includes('oklch') &&
-    !colorStr.includes('oklab') &&
     !colorStr.includes('color(') &&
-    !colorStr.includes('color-mix(') &&
     !colorStr.includes('lab(') &&
     !colorStr.includes('lch(')
   ) {
@@ -117,14 +115,14 @@ export async function exportElementToPdf(
             const htmlEl = el as HTMLElement;
             const computed = window.getComputedStyle(htmlEl);
 
-            // Normalize modern CSS colors for html2canvas
-            if (computed.backgroundColor) {
+            // Normalize colors for html2canvas
+            if (computed.backgroundColor && computed.backgroundColor.includes('oklch')) {
               htmlEl.style.backgroundColor = normalizeColor(computed.backgroundColor);
             }
-            if (computed.color) {
+            if (computed.color && computed.color.includes('oklch')) {
               htmlEl.style.color = normalizeColor(computed.color);
             }
-            if (computed.borderColor) {
+            if (computed.borderColor && computed.borderColor.includes('oklch')) {
               htmlEl.style.borderColor = normalizeColor(computed.borderColor);
             }
 
@@ -160,7 +158,7 @@ export async function exportElementToPdf(
     );
 
     if (pageElements.length >= 2) {
-      // Direct high-fidelity multi-page rendering without vertical distortion
+      // Direct high-fidelity multi-page rendering
       for (let i = 0; i < pageElements.length; i++) {
         if (i > 0) {
           pdf.addPage();
@@ -181,9 +179,7 @@ export async function exportElementToPdf(
         });
 
         const imgData = pageCanvas.toDataURL('image/jpeg', 0.98);
-        const proportionalHeight = (pageCanvas.height * pdfWidth) / pageCanvas.width;
-        const renderHeight = Math.min(proportionalHeight, pdfHeight);
-        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, renderHeight);
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
       }
     } else {
       // Single continuous sheet capture
@@ -246,16 +242,8 @@ export async function exportElementToPdf(
 export function printResumeDocument(targetName: string = 'CV_Isaac_Gomez_Estrada'): void {
   const previousTitle = document.title;
   document.title = targetName;
-
-  let restored = false;
-  const restoreTitle = () => {
-    if (restored) return;
-    restored = true;
-    document.title = previousTitle;
-    window.removeEventListener('afterprint', restoreTitle);
-  };
-
-  window.addEventListener('afterprint', restoreTitle, { once: true });
   window.print();
-  setTimeout(restoreTitle, 15000);
+  setTimeout(() => {
+    document.title = previousTitle;
+  }, 1000);
 }

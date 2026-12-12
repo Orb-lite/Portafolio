@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { IS_GDD_PUBLICLY_RELEASED } from '../../data/gddData';
 import {
   Gamepad2,
   Trophy,
@@ -43,21 +42,14 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
         ? 'The Ultimate Creative Canvas & Interactive Worlds'
         : 'El Lienzo Creativo Definitivo & Mundos Interactivos',
       color: 'from-purple-500 to-indigo-600',
-      badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+      badgeColor: 'bg-purple-500/20 text-purple-200 border-purple-500/40',
       description: isEn
-        ? 'Video games represent the peak synthesis of technology, art, design, physics, and storytelling. Even though I have not held a formal job title exclusively in Game Design, designing and building gameplay mechanics from scratch to craft immersion, balanced difficulty curves, and genuine entertainment is something I deeply enjoy and actively practice with my own playable draft games.'
-        : 'Los videojuegos representan la síntesis cumbre de tecnología, arte, diseño, física y narrativa. Aunque no he ocupado un puesto formal exclusivo de Game Design, desarrollar y diseñar mecánicas desde cero para generar inmersividad, calibrar la dificultad y entretener al jugador es algo que disfruto profundamente y practico en mis propios draft games jugables.',
+        ? 'Video games represent the peak synthesis of technology, art, design, physics, and storytelling. For me, gaming is not just entertainment—it is an interactive medium where players exercise agency, solve complex puzzles, experience emotional resonance, and push digital hardware to its absolute limits.'
+        : 'Los videojuegos representan la síntesis cumbre de tecnología, arte, diseño, física y narrativa. Para mí no son solo entretenimiento: son un medio interactivo donde los usuarios tienen agencia activa, resuelven problemas complejos, experimentan resonancia emocional y exigen el hardware gráfico al límite.',
       howItTranslates: isEn
-        ? `Translates into deep intuition for gameplay responsiveness, risk-reward loops, frame pacing (steady 60+ FPS), shader aesthetics, difficulty tuning, and playable draft games & GDD concepts (${IS_GDD_PUBLICLY_RELEASED ? 'The Last Relic, ' : ''}Conveyor Realms, Fish Feeder, and Unreal prototypes) alongside AAA work in Frostbite.`
-        : `Se traduce en una profunda intuición sobre mecánicas de riesgo-recompensa, respuesta de controles, balanceo de dificultad, estabilidad a 60+ FPS, shaders y creación de draft games jugables y GDDs propios (${IS_GDD_PUBLICLY_RELEASED ? 'The Last Relic, ' : ''}Conveyor Realms, Fish Feeder y prototipos en Unreal) junto a mi experiencia en Frostbite.`,
-      keySkills: [
-        isEn ? 'Game Mechanics Design' : 'Diseño de Mecánicas',
-        isEn ? 'Immersion & Difficulty Tuning' : 'Inmersividad & Dificultad',
-        isEn ? 'Playable Draft Games' : 'Draft Games Jugables',
-        'Unreal Engine 4 & 5',
-        'Frostbite Engine',
-        'Gameplay Blueprints & C++',
-      ],
+        ? 'Translates into deep intuition for gameplay responsiveness, frame pacing (steady 60+ FPS), shader aesthetics, level design, and player feedback loops in Unreal Engine and Frostbite.'
+        : 'Se traduce en una profunda intuición sobre respuesta inmediata de controles, estabilidad de cuadros (60+ FPS sólidos), estética de shaders, diseño de niveles y ciclos de retroalimentación visual en Unreal Engine y Frostbite.',
+      keySkills: ['Unreal Engine 4 & 5', 'Frostbite Engine', 'Gameplay Blueprints & C++', '60 FPS Pacing', 'Interactive UI/UX'],
     },
     {
       id: 'sports',
@@ -67,7 +59,7 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
         ? 'Competitive Energy, Strategic Precision & Stadium Atmosphere'
         : 'Energía Competitiva, Precisión Estratégica & Atmósfera de Estadio',
       color: 'from-amber-500 to-orange-600',
-      badgeColor: 'bg-amber-100 text-amber-900 border-amber-200',
+      badgeColor: 'bg-amber-500/20 text-amber-200 border-amber-500/40',
       description: isEn
         ? 'I am deeply passionate about competitive athletics across major disciplines: Soccer (Fútbol), American Football, Baseball, and Basketball. I study team playbooks, athletic kinematic movements, match tension, dramatic momentum shifts, and the electric atmosphere of full stadiums.'
         : 'Soy un apasionado de los deportes competitivos de alto nivel: Fútbol, Fútbol Americano, Béisbol y Baloncesto. Analizo libros de jugadas, cinemática atlética, tensión competitiva en partidos cerrados, giros drásticos de momento y la electrizante vibra de un estadio lleno.',
@@ -84,14 +76,14 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
         ? 'Mechanical Engineering, Speed & Racing Simulation'
         : 'Ingeniería Mecánica, Velocidad & Simulación de Carreras',
       color: 'from-red-500 to-rose-600',
-      badgeColor: 'bg-red-100 text-red-900 border-red-200',
+      badgeColor: 'bg-red-500/20 text-red-200 border-red-500/40',
       description: isEn
         ? 'From high-performance sports cars and Formula racing to automotive design, aerodynamics, telemetry, and track physics. The visceral sensation of speed, precise tire grip limits, engine acoustic roar, and mechanical perfection has always fascinated me.'
         : 'Desde autos deportivos de altas prestaciones y competencias fórmula hasta diseño automotriz, aerodinámica, telemetría y física de pista. La sensación visceral de velocidad, límites de adherencia en neumáticos, rugido acústico y precisión mecánica siempre me han cautivado.',
       howItTranslates: isEn
-        ? 'Connects directly to real-time vehicle simulations, telematics SaaS platforms at Orblite, automotive Digital Twins for Fortune 500 manufacturing plants, and vehicle physics modeling in game engines.'
-        : 'Conecta directamente con simulaciones vehiculares en tiempo real, plataformas SaaS de telemática en Orblite, Gemelos Digitales automotrices para plantas de ensamblaje Fortune 500 y modelado de dinámicas vehiculares en motores de juego.',
-      keySkills: ['Vehicle Telematics (Orblite)', 'Automotive Digital Twins', 'Physics Simulation', 'Torque & Gear Modeling'],
+        ? 'Connects directly to real-time vehicle simulations, fleet telematics systems, automotive Digital Twins for Fortune 500 manufacturing plants, and vehicle physics modeling in game engines.'
+        : 'Conecta directamente con simulaciones vehiculares en tiempo real, sistemas SaaS de telemática vehicular, Gemelos Digitales automotrices para plantas de ensamblaje Fortune 500 y modelado de dinámicas vehiculares en motores de juego.',
+      keySkills: ['Vehicle Telematics', 'Automotive Digital Twins', 'Physics Simulation', 'Torque & Gear Modeling'],
     },
     {
       id: 'action',
@@ -101,7 +93,7 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
         ? 'High-Octane Staging, Dynamic Cameras & Visual Thrills'
         : 'Puesta en Escena de Alta Adrenalina, Cámaras Dinámicas & Emoción Visual',
       color: 'from-sky-500 to-blue-600',
-      badgeColor: 'bg-sky-100 text-sky-900 border-sky-200',
+      badgeColor: 'bg-sky-500/20 text-sky-200 border-sky-500/40',
       description: isEn
         ? 'A dedicated enthusiast of adrenaline-fueled action cinema, martial arts choreography, car chases, sci-fi epics, and serialized prestige action television. I closely analyze cinematography, camera composition, dramatic lighting, suspense builds, and dynamic visual effects.'
         : 'Entusiasta del cine de acción de alto octanaje, coreografías de combate, persecuciones automovilísticas, epopeyas de ciencia ficción y series de acción premium. Analizo detalladamente cinematografía, encuadres dinámicos de cámara, iluminación de dramatismo, construcción de suspenso y VFX.',
@@ -169,22 +161,22 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
       </section>
 
       {/* The Core Manifesto: Why Game Development? */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 md:p-10 shadow-sm relative overflow-hidden">
+      <section className="bg-slate-900/95 rounded-2xl border border-slate-800 p-6 sm:p-8 md:p-10 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-sky-500 via-indigo-600 to-amber-500" />
 
         <div className="max-w-4xl space-y-5">
-          <div className="flex items-center gap-2 text-xs font-bold text-sky-600 uppercase tracking-wider">
-            <Flame className="w-4 h-4 text-amber-500" />
+          <div className="flex items-center gap-2 text-xs font-bold text-sky-400 uppercase tracking-wider">
+            <Flame className="w-4 h-4 text-amber-400" />
             <span>{isEn ? 'My Core Manifesto' : 'Mi Manifiesto Principal'}</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
             {isEn
               ? 'Why I Love Game Development & Virtual Environments'
               : '¿Por qué me apasiona el desarrollo de videojuegos y entornos virtuales?'}
           </h2>
 
-          <div className="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
+          <div className="prose prose-invert max-w-none text-slate-300 text-sm sm:text-base leading-relaxed space-y-4">
             <p>
               {isEn ? (
                 <>
@@ -198,7 +190,7 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
                 </>
               )}
             </p>
-            <p className="bg-slate-50 p-4 sm:p-5 rounded-xl border-l-4 border-amber-500 italic text-slate-800 font-medium">
+            <p className="bg-slate-950/80 p-4 sm:p-5 rounded-xl border-l-4 border-amber-500 italic text-slate-200 font-medium">
               {isEn ? (
                 `"Game development is the one discipline in the universe where all my passions converge. When I build an interactive virtual environment, I am not just writing code—I am stepping inside the stadium, getting behind the wheel of a high-performance machine, and staging a high-octane cinematic action sequence. Game development lets me bring what I love to life."`
               ) : (
@@ -220,17 +212,17 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
               {isEn ? 'The 4 Fuel Pillars of My Work' : 'Los 4 Pilares Motores de Mi Trabajo'}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-400">
               {isEn
                 ? 'How my lifelong personal interests directly elevate my technical execution.'
                 : 'Cómo mis intereses personales de toda la vida potencian directamente mi ejecución técnica.'}
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+          <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 p-1 rounded-xl text-xs font-semibold">
             {[
               { id: 'all', label: isEn ? 'All Pillars' : 'Todos' },
               { id: 'games', label: isEn ? 'Games' : 'Juegos' },
@@ -244,8 +236,8 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
                 onClick={() => setSelectedPassion(tab.id as any)}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
                   selectedPassion === tab.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-sky-500 text-slate-950 font-bold shadow-xs'
+                    : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -260,11 +252,11 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
             return (
               <div
                 key={passion.id}
-                className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-xs hover:shadow-lg transition-all space-y-4 flex flex-col justify-between"
+                className="bg-slate-900/95 rounded-2xl border border-slate-800 p-6 sm:p-7 shadow-lg hover:border-slate-700 transition-all space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${passion.color} text-white flex items-center justify-center shadow-md`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${passion.color} text-white flex items-center justify-center shadow-md shrink-0`}>
                       <Icon className="w-6 h-6" />
                     </div>
                     <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${passion.badgeColor}`}>
@@ -272,21 +264,21 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-lg font-bold text-white">
                     {passion.tagline}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                     {passion.description}
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-3 border-t border-slate-100">
-                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-                    <span className="text-[11px] font-bold text-slate-900 uppercase tracking-wider block mb-1">
+                <div className="space-y-3 pt-3 border-t border-slate-800">
+                  <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+                    <span className="text-[11px] font-bold text-sky-300 uppercase tracking-wider block mb-1">
                       {isEn ? 'Direct Game & Tech Application:' : 'Aplicación Directa en Tecnología & Juegos:'}
                     </span>
-                    <p className="text-xs text-slate-700 leading-normal">
+                    <p className="text-xs text-slate-300 leading-normal">
                       {passion.howItTranslates}
                     </p>
                   </div>
@@ -295,7 +287,7 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
                     {passion.keySkills.map((skill, sIdx) => (
                       <span
                         key={sIdx}
-                        className="text-[11px] bg-slate-100 text-slate-700 font-medium px-2 py-0.5 rounded-md"
+                        className="text-[11px] bg-slate-800 text-slate-200 border border-slate-700/70 font-medium px-2 py-0.5 rounded-md"
                       >
                         {skill}
                       </span>
@@ -309,17 +301,17 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
       </section>
 
       {/* Verified Shipped Games Feature */}
-      <section className="bg-gradient-to-br from-amber-500/15 via-white to-sky-500/10 rounded-2xl border border-amber-400/40 p-6 sm:p-8 md:p-10 shadow-sm space-y-6">
+      <section className="bg-gradient-to-br from-amber-500/15 via-slate-900 to-sky-500/10 rounded-2xl border border-amber-500/35 p-6 sm:p-8 md:p-10 shadow-xl space-y-6">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-bold uppercase tracking-wider shadow-xs">
               <Trophy className="w-3.5 h-3.5" />
               <span>{isEn ? 'Verified Industry Credits' : 'Créditos Verificados en la Industria'}</span>
             </div>
-            <h2 className="text-2xl font-black text-slate-900">
+            <h2 className="text-2xl font-black text-white">
               {isEn ? 'Shipped AAA Sports Titles Verified on MobyGames' : 'Títulos Deportivos AAA Lanzados Verificados en MobyGames'}
             </h2>
-            <p className="text-sm text-slate-700 max-w-2xl">
+            <p className="text-sm text-slate-300 max-w-2xl">
               {isEn ? (
                 `Isaac Gómez Estrada's work is officially documented on the premier game developer database MobyGames. Credited for Quality Assurance and Technical Artist support on one of the world's most anticipated sports video game launches:`
               ) : (
@@ -340,22 +332,22 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
         </div>
 
         <div className="pt-2">
-          <div className="bg-white p-6 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-slate-950/90 p-6 rounded-xl border border-slate-800 shadow-inner flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-md">
                 25
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-bold text-slate-900 text-base">EA Sports College Football 25</h3>
-                  <span className="text-[11px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full border border-amber-300">
+                  <h3 className="font-bold text-white text-base">EA Sports College Football 25</h3>
+                  <span className="text-[11px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/40">
                     {isEn ? 'Publicly Credited on MobyGames' : 'Crédito Público en MobyGames'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-400 font-medium">
                   {isEn ? 'Released 2024 · PlayStation 5, Xbox Series X/S · Electronic Arts (EA Sports)' : 'Lanzamiento 2024 · PlayStation 5, Xbox Series X/S · Electronic Arts (EA Sports)'}
                 </p>
-                <p className="text-xs text-slate-700 leading-relaxed max-w-2xl">
+                <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
                   {isEn ? (
                     'Engineered interactive UI/UX architecture, validated initial playable game builds, optimized 60+ FPS performance, and managed Perforce pipelines in Frostbite Engine via DEVBOT co-development.'
                   ) : (
@@ -366,7 +358,7 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+              <span className="text-[11px] font-bold text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
                 {isEn ? 'Quality Assurance & Tech Art Support' : 'Aseguramiento de Calidad & Soporte de Arte Técnico'}
               </span>
             </div>
@@ -375,77 +367,81 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
       </section>
 
       {/* Professional Journey & Timeline */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 md:p-10 shadow-sm space-y-8">
+      <section className="bg-slate-900/95 rounded-2xl border border-slate-800 p-6 sm:p-8 md:p-10 shadow-xl space-y-8">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">
+          <h2 className="text-2xl font-bold text-white">
             {isEn ? 'Education & Professional Journey' : 'Educación & Trayectoria Profesional'}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-400">
             {isEn
               ? 'From university foundations in animation and interactive tech to AAA game titles and enterprise platforms.'
               : 'Desde las bases universitarias en tecnologías interactivas hasta títulos AAA y plataformas empresariales.'}
           </p>
         </div>
 
-        <div className="relative border-l-2 border-slate-200 ml-4 space-y-8 pl-6">
+        <div className="relative border-l-2 border-slate-700 ml-4 space-y-8 pl-6">
           {/* Milestone 1: Education */}
           <div className="relative group">
-            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-sky-600 border-4 border-white shadow-xs group-hover:scale-125 transition-transform" />
+            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-sky-500 border-4 border-slate-900 shadow-xs group-hover:scale-125 transition-transform" />
             <div className="space-y-1">
-              <span className="text-[11px] font-bold text-sky-700 uppercase tracking-wider">
-                {isEn ? '2013 - 2018 · Academic Degree' : '2013 - 2018 · Grado Universitario'}
+              <span className="text-[11px] font-bold text-sky-400 uppercase tracking-wider">
+                {isEn ? '2013 - 2018 · Higher Education' : '2013 - 2018 · Formación Universitaria'}
               </span>
-              <h3 className="text-base font-bold text-slate-900">
-                Ingeniería en Tecnologías Interactivas de Animación Digital
+              <h3 className="text-base font-bold text-white">
+                {isEn
+                  ? 'Interactive Technologies & Digital Animation Engineering (80% Completed)'
+                  : 'Ingeniería en Tecnologías Interactivas de Animación Digital (80% Completada)'}
               </h3>
-              <p className="text-xs font-semibold text-slate-600">
+              <p className="text-xs font-semibold text-slate-300">
                 Universidad del Valle de México (UVM) · Zapopan / Guadalajara, Jalisco
               </p>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+              <p className="text-xs text-slate-400 leading-relaxed mt-1">
                 {isEn
-                  ? 'Completed 5-year specialized engineering program centered on interactive virtual environments, real-time 3D graphics, procedural animation, computer graphics math, C++, and game engines.'
-                  : 'Ingeniería especializada de 5 años enfocada en desarrollo de entornos virtuales interactivos, gráficos 3D en tiempo real, animación digital, matemáticas computacionales, C++ y motores de videojuegos.'}
+                  ? 'Specialized engineering coursework (80% completed) centered on interactive virtual environments, real-time 3D graphics, procedural animation, computer graphics math, C++, and game engines.'
+                  : 'Formación universitaria especializada (80% completada) enfocada en desarrollo de entornos virtuales interactivos, gráficos 3D en tiempo real, animación digital, matemáticas computacionales, C++ y motores de videojuegos.'}
               </p>
             </div>
           </div>
 
-          {/* Milestone 2: 2018 Dedicated focus */}
+          {/* Milestone 2: 2018 - 2021 Virtual Environments, Spinar, Navi & Bethesda */}
           <div className="relative group">
-            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-indigo-600 border-4 border-white shadow-xs group-hover:scale-125 transition-transform" />
+            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-indigo-500 border-4 border-slate-900 shadow-xs group-hover:scale-125 transition-transform" />
             <div className="space-y-1">
-              <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
-                {isEn ? '2018 - 2022 · Virtual Environments & Real-Time Simulation' : '2018 - 2022 · Entornos Virtuales & Simulación en Tiempo Real'}
+              <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-wider">
+                {isEn ? 'Aug 2018 - Aug 2021 · Games, Virtual Environments & Game AI Internship' : 'Ago 2018 - Ago 2021 · Videojuegos, Entornos Virtuales & Internship IA'}
               </span>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-white">
                 {isEn
-                  ? 'Full Commitment to Interactive Virtual Environments (Unreal Engine)'
-                  : 'Dedicación a Entornos Virtuales Interactivos (Unreal Engine)'}
+                  ? 'Larva Game Studios, Spinar, Navi 3D & Bethesda Game AI Bootcamp'
+                  : 'Larva Game Studios, Spinar, Navi 3D & Bootcamp de IA en Bethesda'}
               </h3>
-              <p className="text-xs font-semibold text-slate-600">
-                {isEn ? 'Independent Projects, Navi 3D, Spinar Plus & Larva Game Studios' : 'Proyectos Independientes, Navi 3D, Spinar Plus & Larva Game Studios'}
-              </p>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+              <p className="text-xs font-semibold text-slate-300">
                 {isEn
-                  ? 'Engineered classroom simulators (ClassSim), stylized NPR worlds (Acuarela), procedural terrain generators (RWGen), real estate showrooms, and interactive 3D simulations for government water conservation and education.'
-                  : 'Desarrolló simuladores de aula (ClassSim), escenarios interactivos con shaders no fotorrealistas (Acuarela), generadores procedimentales de terreno (RWGen), recorridos 3D inmobiliarios y simulaciones interactivas para campañas de conservación de agua y educación.'}
+                  ? 'Larva (Aug 2018 – Dec 2019) · Spinar (Jan – Aug 2020) · Navi 3D (Jan – Aug 2021) · Bethesda Internship (Apr – Aug 2021)'
+                  : 'Larva (Ago 2018 – Dic 2019) · Spinar (Ene – Ago 2020) · Navi 3D (Ene – Ago 2021) · Bethesda Internship (Abr – Ago 2021)'}
+              </p>
+              <p className="text-xs text-slate-400 leading-relaxed mt-1">
+                {isEn
+                  ? 'Built cross-platform PC/Mobile/VR games at Larva Game Studios, water conservation UE4 simulations at Spinar (until company closure due to the COVID-19 pandemic), real-time 3D real estate showrooms at Navi 3D, and completed Bethesda’s Game AI Bootcamp Internship.'
+                  : 'Desarrolló videojuegos multiplataforma PC/Móvil/VR en Larva Game Studios, simulaciones UE4 de sustentabilidad en Spinar (hasta su cierre por pandemia COVID-19), showrooms inmobiliarios 3D en Navi 3D y completó el Bootcamp / Internship de IA en Videojuegos de Bethesda.'}
               </p>
             </div>
           </div>
 
           {/* Milestone 3: AAA Co-Development */}
           <div className="relative group">
-            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-amber-500 border-4 border-white shadow-xs group-hover:scale-125 transition-transform" />
+            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-amber-500 border-4 border-slate-900 shadow-xs group-hover:scale-125 transition-transform" />
             <div className="space-y-1">
-              <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
-                {isEn ? '2022 - 2023 · AAA Co-Development' : '2022 - 2023 · Co-Desarrollo de Videojuegos AAA'}
+              <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider">
+                {isEn ? 'Jan 2022 - Jul 2023 · AAA Co-Development (Single-Project Contract)' : 'Ene 2022 - Jul 2023 · Co-Desarrollo AAA (Contrato Proyecto Único)'}
               </span>
-              <h3 className="text-base font-bold text-slate-900">
-                {isEn ? 'Technical Artist at DEVBOT (AAA Sports Games)' : 'Artista Técnico en DEVBOT (Videojuegos Deportivos AAA)'}
+              <h3 className="text-base font-bold text-white">
+                {isEn ? 'Technical Artist at CGBOT / DEVBOT (AAA Sports Games)' : 'Artista Técnico en CGBOT / DEVBOT (Videojuegos Deportivos AAA)'}
               </h3>
-              <p className="text-xs font-semibold text-slate-600">
-                {isEn ? 'Shipped Credit on EA Sports College Football 25' : 'Crédito Lanzado en EA Sports College Football 25'}
+              <p className="text-xs font-semibold text-slate-300">
+                {isEn ? 'Single-Project Contract: EA Sports College Football 25' : 'Contrato de Proyecto Único: EA Sports College Football 25'}
               </p>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+              <p className="text-xs text-slate-400 leading-relaxed mt-1">
                 {isEn
                   ? 'Built and stabilized initial playable builds in Frostbite Engine, handled interactive UI/UX, and managed Perforce branches and Jenkins builds under strict enterprise confidentiality standards.'
                   : 'Construyó y estabilizó los primeros builds jugables en el motor Frostbite, implementó UI/UX interactiva y gestionó ramas en Perforce e integración continua con Jenkins bajo estrictos estándares de confidencialidad.'}
@@ -455,18 +451,18 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
 
           {/* Milestone 4: Flex Digital Twins */}
           <div className="relative group">
-            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-emerald-600 border-4 border-white shadow-xs group-hover:scale-125 transition-transform" />
+            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-emerald-500 border-4 border-slate-900 shadow-xs group-hover:scale-125 transition-transform" />
             <div className="space-y-1">
-              <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
-                {isEn ? '2024 - 2026 · Industrial Simulation & Digital Twins' : '2024 - 2026 · Simulación Industrial & Gemelos Digitales'}
+              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
+                {isEn ? 'Jun 2024 - May 2026 · Industrial Simulation & Digital Twins' : 'Jun 2024 - May 2026 · Simulación Industrial & Gemelos Digitales'}
               </span>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-white">
                 {isEn ? 'Applications Developer & Unreal Engine Specialist at Flex' : 'Desarrollador de Aplicaciones & Unreal Engine Specialist en Flex'}
               </h3>
-              <p className="text-xs font-semibold text-slate-600">
+              <p className="text-xs font-semibold text-slate-300">
                 {isEn ? 'Zapopan, Jalisco · Manufacturing Digital Twins for Fortune 500 Clients' : 'Zapopan, Jalisco · Gemelos Digitales de Manufactura para Clientes Fortune 500'}
               </p>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+              <p className="text-xs text-slate-400 leading-relaxed mt-1">
                 {isEn
                   ? 'Built real-time assembly line Digital Twins with Unreal Engine 5 and FlexSim, simulated machine failures, optimized thermal spacing, and developed VR training modules for heavy industrial robotics.'
                   : 'Construyó Gemelos Digitales de líneas de ensamble en tiempo real con Unreal Engine 5 y FlexSim, simuló fallas de maquinaria, optimizó distanciamiento térmico y desarrolló módulos de capacitación en Realidad Virtual para robótica industrial pesada.'}
@@ -474,23 +470,23 @@ export function AboutMeView({ language = 'es', onSwitchToPortfolio, onSwitchToCv
             </div>
           </div>
 
-          {/* Milestone 5: Orblite Automation & Platform Engineering */}
+          {/* Milestone 5: Orb-lite Personal Project (Development & Sales) */}
           <div className="relative group">
-            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-sky-500 border-4 border-white shadow-xs group-hover:scale-125 transition-transform" />
+            <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-cyan-500 border-4 border-slate-900 shadow-xs group-hover:scale-125 transition-transform" />
             <div className="space-y-1">
-              <span className="text-[11px] font-bold text-sky-700 uppercase tracking-wider">
-                {isEn ? '2026 - Present · AI Automation & Platform Engineering' : '2026 - Presente · Automatización con IA & Desarrollo de Plataformas'}
+              <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">
+                {isEn ? 'Jun 2026 - Present · Personal Project (Development & Commercialization)' : 'Jun 2026 - Presente · Proyecto Personal (Desarrollo y Venta)'}
               </span>
-              <h3 className="text-base font-bold text-slate-900">
-                Lead Automation Engineer & Platform Developer at Orblite
+              <h3 className="text-base font-bold text-white">
+                {isEn ? 'Orb-lite — SaaS Telematics Platform (Personal Project)' : 'Orb-lite — Plataforma SaaS de Telemática (Proyecto Personal)'}
               </h3>
-              <p className="text-xs font-semibold text-slate-600">
-                {isEn ? 'Vehicle Telematics SaaS & Proprietary ERP/CRM (orb-lite.com)' : 'SaaS de Telemática Vehicular & ERP/CRM Propietario (orb-lite.com)'}
+              <p className="text-xs font-semibold text-slate-300">
+                {isEn ? 'Platform Engineering, Product Architecture & B2B Sales (orb-lite.com)' : 'Desarrollo Integral de la Plataforma & Comercialización B2B (orb-lite.com)'}
               </p>
-              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+              <p className="text-xs text-slate-400 leading-relaxed mt-1">
                 {isEn
-                  ? 'Engineering AI workflow automation pipelines, architecting real-time vehicle telematics & data simulation infrastructure, and building custom internal ERP/CRM applications using TypeScript, React, RESTful APIs, SQL (Supabase), and Cloudflare.'
-                  : 'Ingeniería de pipelines de automatización con IA, diseño de infraestructura telemática y simulación de datos en tiempo real, y desarrollo de aplicaciones internas ERP/CRM propietarios utilizando TypeScript, React, APIs REST, SQL (Supabase) y Cloudflare.'}
+                  ? 'Personal venture developing and selling the Orb-lite fleet telematics and GPS route optimization SaaS platform from scratch using TypeScript, React, Leaflet GIS, Supabase SQL, and Cloudflare.'
+                  : 'Proyecto personal desarrollando desde cero y comercializando la plataforma SaaS de telemática vehicular y optimización de rutas Orb-lite con TypeScript, React, Leaflet GIS, Supabase SQL y Cloudflare.'}
               </p>
             </div>
           </div>

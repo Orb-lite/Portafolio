@@ -4,6 +4,11 @@ import {
   StyleConfig,
 } from '../../types/resume';
 import {
+  sortCertificationsChronologically,
+  sortEducationChronologically,
+  sortExperiencesChronologically,
+} from '../../utils/resumeChronology';
+import {
   Mail,
   Phone,
   MapPin,
@@ -60,13 +65,27 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
   const {
     personalInfo,
-    experiences,
-    education,
+    experiences: rawExperiences,
+    education: rawEducation,
     skillCategories,
     languages,
-    certifications,
+    certifications: rawCertifications,
     achievements,
   } = data;
+
+  const experiences = React.useMemo(
+    () => sortExperiencesChronologically(rawExperiences || [], language),
+    [rawExperiences, language]
+  );
+  const education = React.useMemo(
+    () => sortEducationChronologically(rawEducation || []),
+    [rawEducation]
+  );
+  const certifications = React.useMemo(
+    () => sortCertificationsChronologically(rawCertifications || []),
+    [rawCertifications]
+  );
+
   const {
     template,
     accentColor,
@@ -74,21 +93,12 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     spacing,
     showPhoto,
     fontSize,
-    paperSize,
   } = styleConfig;
 
-  const isLetter = paperSize === 'letter';
-  const screenPageMinHeight = isLetter ? '279.4mm' : '297mm';
-  const printPageMinHeight = isLetter ? '276mm' : '294mm';
-
-  // Split experiences cleanly so Page 1 never overflows and Page 2 stays balanced
-  const splitIndex = experiences.length > 2 ? 2 : experiences.length;
+  // Split experiences between Page 1 and Page 2
+  const splitIndex = experiences.length > 3 ? 3 : experiences.length;
   const page1Experiences = experiences.slice(0, splitIndex);
   const page2Experiences = experiences.slice(splitIndex);
-
-  // Split skill categories in executive sidebar so Page 1 sidebar fits within 1 page
-  const page1Skills = skillCategories.length > 3 ? skillCategories.slice(0, 2) : skillCategories;
-  const page2Skills = skillCategories.length > 3 ? skillCategories.slice(2) : [];
 
   // Smart language-aware title & summary resolver to guarantee English when language === 'en'
   const displayTitle = React.useMemo(() => {
@@ -138,8 +148,8 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
   // Spacing configurations
   const sectionMargin =
-    spacing === 'compact' ? 'mb-2.5' : spacing === 'relaxed' ? 'mb-5' : 'mb-3.5';
-  const itemGap = spacing === 'compact' ? 'space-y-2' : spacing === 'relaxed' ? 'space-y-3.5' : 'space-y-2.5';
+    spacing === 'compact' ? 'mb-3' : spacing === 'relaxed' ? 'mb-6' : 'mb-4';
+  const itemGap = spacing === 'compact' ? 'space-y-2' : spacing === 'relaxed' ? 'space-y-4' : 'space-y-3';
   const bulletSpacing = spacing === 'compact' ? 'space-y-0.5' : 'space-y-1';
 
   // Font family styling
@@ -167,33 +177,22 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
     <div
       ref={innerRef}
       id="resume-print-sheet"
-      className={`w-full bg-slate-200/60 text-slate-800 ${fontClass} ${textScale} leading-snug selection:bg-slate-200 shadow-xl print:shadow-none print:m-0 print:p-0 print:bg-white`}
+      className={`w-full bg-slate-200/60 text-slate-800 ${fontClass} ${textScale} leading-relaxed selection:bg-slate-200 shadow-xl print:shadow-none print:m-0 print:p-0 print:bg-white`}
     >
-      <style>{`
-        @media print {
-          @page {
-            size: ${isLetter ? 'letter' : 'A4'} portrait;
-            margin: 0;
-          }
-          #resume-print-sheet .resume-page {
-            min-height: ${printPageMinHeight} !important;
-          }
-        }
-      `}</style>
       {/* ============================================================ */}
-      {/* PAGE 1: HEADER + TOP EXPERIENCES + METRICS + CORE SKILLS     */}
+      {/* PAGE 1: HEADER + TOP EXPERIENCES + METRICS + SKILLS           */}
       {/* ============================================================ */}
       <div
         id="resume-page-1"
-        className="resume-page bg-white shadow-md print:shadow-none flex flex-col justify-between relative"
-        style={{ minHeight: screenPageMinHeight, boxSizing: 'border-box' }}
+        className="resume-page bg-white shadow-md print:shadow-none flex flex-col relative"
+        style={{ minHeight: '297mm', boxSizing: 'border-box' }}
       >
         {/* TEMPLATE 1: EXECUTIVE CLASSIC */}
         {template === 'executive' && (
           <div className="flex flex-col flex-1">
             {/* Header Banner */}
             <header
-              className="px-6 py-4 text-white relative overflow-hidden break-inside-avoid"
+              className="p-7 text-white relative overflow-hidden break-inside-avoid"
               data-break-avoid="true"
               style={{ backgroundColor: accentColor, ...breakAvoidStyle }}
             >
@@ -245,7 +244,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
               </div>
 
               {/* Quick Contact Bar */}
-              <div className="mt-2.5 pt-2.5 border-t border-white/20 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-slate-200">
+              <div className="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-slate-200">
                 <a
                   href={`mailto:${personalInfo.email}`}
                   className="flex items-center gap-1.5 hover:text-white transition-colors"
@@ -328,9 +327,9 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
             </header>
 
             {/* Page 1 Body Grid */}
-            <div className="px-6 py-4 grid grid-cols-12 gap-5 flex-1">
+            <div className="p-7 grid grid-cols-12 gap-6 flex-1">
               {/* Main Column (8 cols): Summary + First Experiences */}
-              <main className="col-span-8 space-y-3">
+              <main className="col-span-8 space-y-4">
                 {displaySummary && (
                   <section
                     className={`break-inside-avoid summary-card ${sectionMargin}`}
@@ -338,13 +337,13 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                     style={breakAvoidStyle}
                   >
                     <h2
-                      className="text-xs uppercase font-bold tracking-wider mb-1 flex items-center gap-2"
+                      className="text-xs uppercase font-bold tracking-wider mb-1.5 flex items-center gap-2"
                       style={{ color: accentColor }}
                     >
                       <Briefcase className="w-3.5 h-3.5" />
                       <span>{t.summary}</span>
                     </h2>
-                    <p className="text-slate-600 leading-snug text-justify text-[10.5px]">
+                    <p className="text-slate-600 leading-relaxed text-justify text-[11px]">
                       {displaySummary}
                     </p>
                   </section>
@@ -352,7 +351,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
                 <section className={sectionMargin}>
                   <h2
-                    className="text-xs uppercase font-bold tracking-wider mb-2 flex items-center gap-2 break-inside-avoid"
+                    className="text-xs uppercase font-bold tracking-wider mb-2.5 flex items-center gap-2 break-inside-avoid"
                     data-break-avoid="true"
                     style={{ color: accentColor, ...breakAvoidStyle }}
                   >
@@ -376,7 +375,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                             {exp.startDate} — {exp.isCurrent ? t.present : (exp.endDate === 'Presente' || exp.endDate === 'Present' ? t.present : exp.endDate)}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[10.5px] text-slate-600 mb-1 font-medium">
+                        <div className="flex items-center gap-2 text-[11px] text-slate-600 mb-1.5 font-medium">
                           <span style={{ color: accentColor }}>{exp.company}</span>
                           {exp.location && (
                             <>
@@ -387,11 +386,11 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                         </div>
 
                         {exp.highlights && exp.highlights.length > 0 && (
-                          <ul className={`${bulletSpacing} text-slate-600 text-[10.5px] pl-3.5`}>
+                          <ul className={`${bulletSpacing} text-slate-600 text-[11px] pl-3.5`}>
                             {exp.highlights.map((h, i) => (
                               <li
                                 key={i}
-                                className="list-disc list-outside marker:text-slate-400 pl-0.5 leading-snug break-inside-avoid"
+                                className="list-disc list-outside marker:text-slate-400 pl-0.5 leading-normal break-inside-avoid"
                                 data-break-avoid="true"
                                 style={breakAvoidStyle}
                               >
@@ -407,7 +406,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
               </main>
 
               {/* Sidebar Column (4 cols): Logros & Competencias Clave */}
-              <aside className="col-span-4 space-y-3 border-l border-slate-200 pl-4">
+              <aside className="col-span-4 space-y-4 border-l border-slate-200 pl-5">
                 {achievements && achievements.length > 0 && (
                   <section className={sectionMargin}>
                     <h2
@@ -448,25 +447,25 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
                 <section className={sectionMargin}>
                   <h2
-                    className="text-xs uppercase font-bold tracking-wider mb-1.5 flex items-center gap-1.5 break-inside-avoid"
+                    className="text-xs uppercase font-bold tracking-wider mb-2 flex items-center gap-1.5 break-inside-avoid"
                     data-break-avoid="true"
                     style={{ color: accentColor, ...breakAvoidStyle }}
                   >
                     <Wrench className="w-3.5 h-3.5" />
                     <span>{t.skills}</span>
                   </h2>
-                  <div className="space-y-2">
-                    {page1Skills.map((cat) => (
+                  <div className="space-y-2.5">
+                    {skillCategories.map((cat) => (
                       <div
                         key={cat.id}
                         className="space-y-0.5 break-inside-avoid skill-card"
                         data-break-avoid="true"
                         style={breakAvoidStyle}
                       >
-                        <h4 className="text-[10.5px] font-semibold text-slate-700 leading-tight">
+                        <h4 className="text-[11px] font-semibold text-slate-700">
                           {cat.name}
                         </h4>
-                        <ul className="text-[10.5px] text-slate-600 space-y-0.5 leading-snug">
+                        <ul className="text-[11px] text-slate-600 space-y-0.5">
                           {cat.skills.map((s, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
                               <span
@@ -488,7 +487,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
         {/* TEMPLATE 2: MODERN CLEAN (Page 1) */}
         {template === 'modern' && (
-          <div className="px-6 py-5 space-y-3 flex-1">
+          <div className="p-7 space-y-4 flex-1">
             <header
               className="border-b-2 pb-3 break-inside-avoid"
               data-break-avoid="true"
@@ -595,11 +594,11 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
               >
                 {t.skillsAndExpertise}
               </h2>
-              <div className="grid grid-cols-2 gap-x-5 gap-y-1.5">
+              <div className="space-y-1.5">
                 {skillCategories.map((c) => (
-                  <div key={c.id} className="leading-snug">
-                    <span className="font-semibold text-slate-800 text-[10.5px]">{c.name}: </span>
-                    <span className="text-slate-600 text-[10.5px]">{c.skills.join(', ')}</span>
+                  <div key={c.id}>
+                    <span className="font-semibold text-slate-800 text-[11px]">{c.name}: </span>
+                    <span className="text-slate-600 text-[11px]">{c.skills.join(', ')}</span>
                   </div>
                 ))}
               </div>
@@ -609,7 +608,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
         {/* TEMPLATE 3 & 4 (Page 1) */}
         {(template === 'minimal' || template === 'tech') && (
-          <div className="px-6 py-5 space-y-3 flex-1">
+          <div className="p-7 space-y-4 flex-1">
             <header className="p-5 bg-slate-900 text-white rounded-lg">
               <h1 className="text-2xl font-bold tracking-tight text-white mb-0.5">
                 {personalInfo.fullName}
@@ -692,7 +691,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-1.5">
                 {t.skills}
               </h2>
-              <div className="grid grid-cols-2 gap-x-5 gap-y-1 text-[10.5px] leading-snug">
+              <div className="space-y-1 text-[11px]">
                 {skillCategories.map((c) => (
                   <div key={c.id}>
                     <strong className="text-slate-800">{c.name}:</strong> <span className="text-slate-600">{c.skills.join(', ')}</span>
@@ -704,7 +703,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         )}
 
         {/* Page 1 Footer indicator */}
-        <div className="mt-auto shrink-0 px-6 py-1.5 text-right text-[10px] text-slate-400 border-t border-slate-100">
+        <div className="px-7 py-2 text-right text-[10px] text-slate-400 border-t border-slate-100">
           {t.page1Of2}
         </div>
       </div>
@@ -719,23 +718,25 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
       </div>
 
       {/* ============================================================ */}
-      {/* PAGE 2: REMAINING EXPERIENCES + SKILLS CONT. + EDUCACIÓN     */}
+      {/* PAGE 2: 3 SPACES TOP MARGIN + REMAINING JOBS + EDUCACIÓN     */}
       {/* ============================================================ */}
       <div
         id="resume-page-2"
-        className="resume-page bg-white shadow-md print:shadow-none flex flex-col justify-between relative"
+        className="resume-page bg-white shadow-md print:shadow-none flex flex-col relative"
         style={{
-          minHeight: screenPageMinHeight,
+          minHeight: '297mm',
           boxSizing: 'border-box',
+          breakBefore: 'page',
+          pageBreakBefore: 'always',
         }}
       >
         {/* TEMPLATE 1: EXECUTIVE CLASSIC (Page 2) */}
         {template === 'executive' && (
           <div className="flex flex-col flex-1">
-            {/* Top breathing room + 2 columns */}
-            <div className="pt-7 px-6 pb-4 grid grid-cols-12 gap-5 flex-1">
+            {/* 3 espacios del borde superior: pt-10 (~40px) en ambas columnas */}
+            <div className="pt-10 px-7 pb-7 grid grid-cols-12 gap-6 flex-1">
               {/* Main Column (8 cols): Continuación de Experiencia */}
-              <main className="col-span-8 space-y-3">
+              <main className="col-span-8 space-y-4">
                 <section className={sectionMargin}>
                   <h2
                     className="text-xs uppercase font-bold tracking-wider mb-2.5 flex items-center gap-2 break-inside-avoid"
@@ -792,50 +793,13 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                 </section>
               </main>
 
-              {/* Sidebar Column (4 cols): ADDITIONAL SKILLS + EDUCACIÓN + CERTIFICATIONS + LANGUAGES */}
-              <aside className="col-span-4 space-y-3.5 border-l border-slate-200 pl-4">
-                {page2Skills.length > 0 && (
-                  <section className={sectionMargin}>
-                    <h2
-                      className="text-xs uppercase font-bold tracking-wider mb-1.5 flex items-center gap-1.5 break-inside-avoid"
-                      data-break-avoid="true"
-                      style={{ color: accentColor, ...breakAvoidStyle }}
-                    >
-                      <Wrench className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'Additional Competencies' : 'Competencias Técnicas'}</span>
-                    </h2>
-                    <div className="space-y-2">
-                      {page2Skills.map((cat) => (
-                        <div
-                          key={cat.id}
-                          className="space-y-0.5 break-inside-avoid skill-card"
-                          data-break-avoid="true"
-                          style={breakAvoidStyle}
-                        >
-                          <h4 className="text-[10.5px] font-semibold text-slate-700 leading-tight">
-                            {cat.name}
-                          </h4>
-                          <ul className="text-[10.5px] text-slate-600 space-y-0.5 leading-snug">
-                            {cat.skills.map((s, idx) => (
-                              <li key={idx} className="flex items-start gap-1.5">
-                                <span
-                                  className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
-                                  style={{ backgroundColor: accentColor }}
-                                />
-                                <span>{s}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
-
+              {/* Sidebar Column (4 cols, el lateral con los 3 espacios del borde superior):
+                  EDUCACIÓN COMPLETO + CERTIFICACIONES + IDIOMAS */}
+              <aside className="col-span-4 space-y-5 border-l border-slate-200 pl-5">
                 {/* 1. EDUCACIÓN (COMPLETO EN LA SEGUNDA PÁGINA) */}
                 <section className={sectionMargin}>
                   <h2
-                    className="text-xs uppercase font-bold tracking-wider mb-1.5 flex items-center gap-1.5 break-inside-avoid"
+                    className="text-xs uppercase font-bold tracking-wider mb-2 flex items-center gap-1.5 break-inside-avoid"
                     data-break-avoid="true"
                     style={{ color: accentColor, ...breakAvoidStyle }}
                   >
@@ -850,14 +814,14 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                         data-break-avoid="true"
                         style={breakAvoidStyle}
                       >
-                        <h3 className="font-semibold text-slate-900 text-[10.5px] leading-snug">
+                        <h3 className="font-semibold text-slate-900 text-[11px] leading-snug">
                           {edu.degree}
                         </h3>
                         <p className="text-[10px] text-slate-600 mt-0.5">
                           {edu.institution} · {edu.graduationYear}
                         </p>
                         {edu.details && (
-                          <p className="text-[10px] text-slate-500 mt-1 leading-snug">
+                          <p className="text-[10px] text-slate-500 mt-1 leading-normal">
                             {edu.details}
                           </p>
                         )}
@@ -910,10 +874,10 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
                     >
                       {t.languages}
                     </h2>
-                    <div className="flex flex-col gap-1 text-[10.5px] leading-snug text-slate-600">
+                    <div className="flex flex-col gap-1 text-[11px] text-slate-600">
                       {languages.map((l) => (
-                        <div key={l.id} className="flex items-baseline gap-1.5">
-                          <span className="font-semibold text-slate-800 shrink-0">{l.name}:</span>
+                        <div key={l.id} className="flex items-center gap-1">
+                          <span className="font-medium text-slate-800">{l.name}:</span>
                           <span>{l.level}</span>
                         </div>
                       ))}
@@ -927,7 +891,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
 
         {/* TEMPLATE 2, 3, 4 (Page 2) */}
         {template !== 'executive' && (
-          <div className="pt-7 px-6 pb-4 grid grid-cols-12 gap-5 flex-1">
+          <div className="pt-10 px-7 pb-7 grid grid-cols-12 gap-6 flex-1">
             <main className="col-span-8 space-y-4">
               <section>
                 <h2
@@ -1010,7 +974,7 @@ export const ResumeDocument: React.FC<ResumeDocumentProps> = ({
         )}
 
         {/* Page 2 Footer indicator */}
-        <div className="mt-auto shrink-0 px-6 py-1.5 text-right text-[10px] text-slate-400 border-t border-slate-100">
+        <div className="px-7 py-2 text-right text-[10px] text-slate-400 border-t border-slate-100">
           {t.page2Of2}
         </div>
       </div>

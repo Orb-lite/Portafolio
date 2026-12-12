@@ -2,8 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   resumeDataEs,
   resumeDataEn,
-  resumeDataAiEn,
-  resumeDataAiEs,
+  resumeDataPlatformEn,
+  resumeDataPlatformEs,
   ResumeProfileType,
   defaultStyleConfig,
 } from './data/defaultResume';
@@ -21,10 +21,7 @@ import { exportResumeToDocx } from './utils/docxExport';
 import { PortfolioView } from './components/portfolio/PortfolioView';
 import { AboutMeView } from './components/about/AboutMeView';
 import { TileAbsorberGame } from './components/game/TileAbsorberGame';
-import { SpotifyDisplay } from './components/common/SpotifyDisplay';
 import { EditorAuthGate } from './components/auth/EditorAuthGate';
-import { GddDocumentPage } from './components/gdd/GddDocumentPage';
-import { IS_GDD_PUBLICLY_RELEASED } from './data/gddData';
 import { getStoredSession, AdminUser } from './services/authService';
 import {
   saveResumeToCache,
@@ -61,18 +58,17 @@ import {
 export default function App() {
   const [mainTab, setMainTab] = useState<'portfolio' | 'about' | 'cv' | 'game' | 'fish_of_fortune'>('portfolio');
   const [language, setLanguage] = useState<'es' | 'en'>('en'); // Default to English
-  const [activeProfile, setActiveProfile] = useState<ResumeProfileType>('ai-native'); // AI-Native Engineer default
+  const [activeProfile, setActiveProfile] = useState<ResumeProfileType>('technical-artist');
   const [resumeData, setResumeData] = useState<ResumeData>(() => {
-    const cached = getResumeFromCache('ai-native', 'en');
-    return cached?.data || resumeDataAiEn;
+    const cached = getResumeFromCache('technical-artist', 'en');
+    return cached?.data || resumeDataEn;
   });
   const [styleConfig, setStyleConfig] = useState<StyleConfig>(() => {
-    const cached = getResumeFromCache('ai-native', 'en');
+    const cached = getResumeFromCache('technical-artist', 'en');
     return cached?.styleConfig || defaultStyleConfig;
   });
   const [activeTab, setActiveTab] = useState<'job_match' | 'personal' | 'experience' | 'skills' | 'design'>('job_match');
   const [isEditorRequestedViaUrl, setIsEditorRequestedViaUrl] = useState<boolean>(false);
-  const [isGddRequestedViaUrl, setIsGddRequestedViaUrl] = useState<boolean>(false);
   const [adminSession, setAdminSession] = useState<AdminUser | null>(() => getStoredSession());
 
   // Auto-save edited resume and design settings to persistent cache
@@ -118,20 +114,6 @@ export default function App() {
           setIsEditorRequestedViaUrl(false);
         }
 
-        const hasGddParam = params.has('gdd') || params.has('indautor');
-        const hasGddHash =
-          window.location.hash.toLowerCase().includes('gdd') ||
-          window.location.hash.toLowerCase().includes('indautor');
-        const hasGddPath =
-          window.location.pathname.toLowerCase().includes('/gdd') ||
-          window.location.pathname.toLowerCase().includes('/indautor');
-
-        if (hasGddParam || hasGddHash || hasGddPath) {
-          setIsGddRequestedViaUrl(true);
-        } else {
-          setIsGddRequestedViaUrl(false);
-        }
-
         if (params.get('lang') === 'en') {
           setLanguage('en');
           setResumeData(resumeDataEn);
@@ -161,32 +143,6 @@ export default function App() {
     }
   };
 
-  const openGddPage = () => {
-    setIsGddRequestedViaUrl(true);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('gdd', 'true');
-      window.history.pushState({}, '', url.pathname + url.search);
-    }
-  };
-
-  const closeGddAndCleanUrl = () => {
-    setIsGddRequestedViaUrl(false);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('gdd');
-      url.searchParams.delete('indautor');
-      if (url.hash.toLowerCase().includes('gdd') || url.hash.toLowerCase().includes('indautor')) {
-        url.hash = '';
-      }
-      const cleanPath =
-        url.pathname.toLowerCase().includes('/gdd') || url.pathname.toLowerCase().includes('/indautor')
-          ? '/'
-          : url.pathname;
-      window.history.replaceState({}, '', cleanPath + (url.search ? url.search : ''));
-    }
-  };
-
   const showNotification = (msg: string) => {
     setNotification(msg);
     setTimeout(() => {
@@ -200,8 +156,8 @@ export default function App() {
       if (cached.styleConfig) setStyleConfig(cached.styleConfig);
       return cached.data;
     }
-    if (prof === 'ai-native') {
-      return lang === 'en' ? resumeDataAiEn : resumeDataAiEs;
+    if (prof === 'platform-engineer') {
+      return lang === 'en' ? resumeDataPlatformEn : resumeDataPlatformEs;
     } else {
       return lang === 'en' ? resumeDataEn : resumeDataEs;
     }
@@ -213,11 +169,11 @@ export default function App() {
     setResumeData(target);
     showNotification(
       language === 'es'
-        ? newProfile === 'ai-native'
-          ? 'Perfil seleccionado: Ingeniero AI-Native (IA Agéntica, Python, GCP)'
+        ? newProfile === 'platform-engineer'
+          ? 'Perfil seleccionado: Ingeniero de Plataformas & Cloud (Python, GCP, Telemática)'
           : 'Perfil seleccionado: Artista Técnico (Videojuegos AAA, UE5, Frostbite)'
-        : newProfile === 'ai-native'
-        ? 'Profile activated: AI-Native Engineer (Agentic AI, Python, GCP Ops)'
+        : newProfile === 'platform-engineer'
+        ? 'Profile activated: Platform & Systems Engineer (Python, GCP, Telematics)'
         : 'Profile activated: Technical Artist (AAA Games, UE5, Frostbite)'
     );
   };
@@ -240,7 +196,7 @@ export default function App() {
     setIsExporting(true);
     setExportType('pdf');
 
-    const profileSlug = activeProfile === 'ai-native' ? 'AI_Native_Engineer' : 'Technical_Artist';
+    const profileSlug = activeProfile === 'platform-engineer' ? 'Platform_Systems_Engineer' : 'Technical_Artist';
     const fileName = isCustomized
       ? `CV_Isaac_Gomez_Estrada_${profileSlug}_${langToExport.toUpperCase()}_Custom.pdf`
       : `CV_Isaac_Gomez_Estrada_${profileSlug}_${langToExport.toUpperCase()}.pdf`;
@@ -256,6 +212,7 @@ export default function App() {
         fileName,
         paperSize: styleConfig.paperSize,
         language: langToExport,
+        accentColor: styleConfig.accentColor,
       });
 
       showNotification(
@@ -283,7 +240,7 @@ export default function App() {
     setIsExporting(true);
     setExportType('docx');
 
-    const profileSlug = activeProfile === 'ai-native' ? 'AI_Native_Engineer' : 'Technical_Artist';
+    const profileSlug = activeProfile === 'platform-engineer' ? 'Platform_Systems_Engineer' : 'Technical_Artist';
     const fileName = `CV_Isaac_Gomez_Estrada_${profileSlug}_${langToExport.toUpperCase()}.docx`;
 
     try {
@@ -387,8 +344,8 @@ export default function App() {
         : 'Do you want to reset all data to default for Isaac Gómez Estrada and clear local cache?';
     if (window.confirm(confirmMsg)) {
       clearResumeCache(activeProfile, language);
-      const original = activeProfile === 'ai-native'
-        ? (language === 'es' ? resumeDataAiEs : resumeDataAiEn)
+      const original = activeProfile === 'platform-engineer'
+        ? (language === 'es' ? resumeDataPlatformEs : resumeDataPlatformEn)
         : (language === 'es' ? resumeDataEs : resumeDataEn);
       setResumeData(original);
       setStyleConfig(defaultStyleConfig);
@@ -396,34 +353,8 @@ export default function App() {
     }
   };
 
-  if (isGddRequestedViaUrl) {
-    if (IS_GDD_PUBLICLY_RELEASED) {
-      return (
-        <GddDocumentPage
-          initialLanguage={language}
-          onBackToPortfolio={closeGddAndCleanUrl}
-        />
-      );
-    }
-
-    return (
-      <EditorAuthGate
-        language="es"
-        onClose={closeGddAndCleanUrl}
-        onSessionChange={setAdminSession}
-      >
-        {() => (
-          <GddDocumentPage
-            initialLanguage="es"
-            onBackToPortfolio={closeGddAndCleanUrl}
-          />
-        )}
-      </EditorAuthGate>
-    );
-  }
-
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100 text-slate-800 print:min-h-0 print:block print:bg-white">
+    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
       {/* 1. Global Navigation Bar con Glassmorphism y sombras de contraste */}
       <header className="no-print bg-slate-950/90 backdrop-blur-md text-white border-b border-sky-500/30 sticky top-0 z-40 shadow-xl">
         <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80">
@@ -643,7 +574,6 @@ export default function App() {
             onSwitchToAbout={() => setMainTab('about')}
             onSwitchToGame={() => setMainTab('game')}
             onSwitchToFishFeeder={() => setMainTab('fish_of_fortune')}
-            onOpenGddPage={IS_GDD_PUBLICLY_RELEASED ? openGddPage : undefined}
           />
         </main>
       )}
@@ -661,7 +591,7 @@ export default function App() {
 
       {/* VIEW 3: Clean CV & Resume Presentation */}
       {mainTab === 'cv' && (
-        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 md:p-6 flex flex-col items-center print:block print:max-w-none print:w-full print:m-0 print:p-0">
+        <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 md:p-6 flex flex-col items-center">
           <div className="no-print w-full flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 text-white p-3 sm:p-4 rounded-2xl shadow-md mb-4 border border-sky-800/40">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30">
@@ -687,22 +617,6 @@ export default function App() {
             <div className="flex items-center gap-2 bg-slate-950/70 p-1 rounded-xl border border-slate-700/60 flex-wrap">
               <button
                 type="button"
-                onClick={() => handleProfileSwitch('ai-native')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeProfile === 'ai-native'
-                    ? 'bg-sky-600 text-white shadow-md'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                }`}
-              >
-                <span>🤖</span>
-                <span>{language === 'es' ? 'Ingeniero AI-Native' : 'AI-Native Engineer'}</span>
-                <span className="text-[9px] bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded font-black tracking-tight">
-                  TARGET
-                </span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => handleProfileSwitch('technical-artist')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeProfile === 'technical-artist'
@@ -713,38 +627,51 @@ export default function App() {
                 <span>🎮</span>
                 <span>{language === 'es' ? 'Artista Técnico (AAA)' : 'Technical Artist (AAA)'}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => handleProfileSwitch('platform-engineer')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeProfile === 'platform-engineer'
+                    ? 'bg-sky-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                }`}
+              >
+                <span>⚙️</span>
+                <span>{language === 'es' ? 'Ingeniero de Plataformas & Cloud' : 'Platform & Systems Engineer'}</span>
+              </button>
             </div>
           </div>
 
-          <div className="no-print w-full flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-xs mb-6">
+          <div className="no-print w-full flex flex-wrap items-center justify-between gap-3 bg-slate-900/95 px-4 py-3 rounded-2xl border border-slate-800 shadow-lg mb-6">
             <div className="flex items-center gap-2.5 flex-wrap">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-sky-600" />
-                <span className="font-bold text-sm text-slate-900">
-                  {activeProfile === 'ai-native'
+                <Eye className="w-4 h-4 text-sky-400" />
+                <span className="font-bold text-sm text-white">
+                  {activeProfile === 'platform-engineer'
                     ? language === 'es'
-                      ? 'CV Ingeniero AI-Native (IA Agéntica, Python, GCP)'
-                      : 'AI-Native Engineer Resume (Agentic AI & Ops)'
+                      ? 'CV Ingeniero de Plataformas (Python, GCP, Telemática)'
+                      : 'Platform & Systems Engineer Resume (Cloud & Ops)'
                     : language === 'es'
                     ? 'CV Artista Técnico (Formato ATS)'
                     : 'Technical Artist Resume (ATS-Ready)'}
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-                <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
                 <span>{isEn ? '100% ATS Verified (Lensa & TopResume)' : '100% Compatible ATS (Lensa / TopResume)'}</span>
               </span>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-semibold">
+              <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => handleLanguageSwitch('en')}
                   className={`px-3 py-1 rounded-md transition-all ${
                     language === 'en'
                       ? 'bg-sky-600 text-white shadow-xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   <span>🇺🇸 English</span>
@@ -755,32 +682,32 @@ export default function App() {
                   className={`px-3 py-1 rounded-md transition-all ${
                     language === 'es'
                       ? 'bg-sky-600 text-white shadow-xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   <span>🇲🇽 Español</span>
                 </button>
               </div>
 
-              <div className="hidden sm:flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-medium">
+              <div className="hidden sm:flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setPreviewScale(0.8)}
-                  className={`px-2 py-0.5 rounded ${previewScale === 0.8 ? 'bg-white font-bold shadow-xs text-slate-900' : 'text-slate-600'}`}
+                  className={`px-2 py-0.5 rounded ${previewScale === 0.8 ? 'bg-slate-800 font-bold shadow-xs text-white' : 'text-slate-400 hover:text-white'}`}
                 >
                   80%
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewScale(0.92)}
-                  className={`px-2 py-0.5 rounded ${previewScale === 0.92 ? 'bg-white font-bold shadow-xs text-slate-900' : 'text-slate-600'}`}
+                  className={`px-2 py-0.5 rounded ${previewScale === 0.92 ? 'bg-slate-800 font-bold shadow-xs text-white' : 'text-slate-400 hover:text-white'}`}
                 >
                   92%
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewScale(1)}
-                  className={`px-2 py-0.5 rounded ${previewScale === 1 ? 'bg-white font-bold shadow-xs text-slate-900' : 'text-slate-600'}`}
+                  className={`px-2 py-0.5 rounded ${previewScale === 1 ? 'bg-slate-800 font-bold shadow-xs text-white' : 'text-slate-400 hover:text-white'}`}
                 >
                   100%
                 </button>
@@ -819,23 +746,23 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleNativePrint}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-200 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-700 transition-colors"
               >
-                <Printer className="w-3.5 h-3.5 text-slate-600" />
+                <Printer className="w-3.5 h-3.5 text-slate-300" />
                 <span className="hidden lg:inline">{language === 'es' ? 'Imprimir' : 'Print'}</span>
               </button>
             </div>
           </div>
 
-          <div className="resume-preview-scroll w-full flex justify-center overflow-x-auto pb-16 print:block print:overflow-visible print:p-0 print:m-0">
+          <div className="w-full flex justify-center overflow-x-auto pb-16">
             <div
               style={{
                 transform: `scale(${previewScale})`,
                 transformOrigin: 'top center',
-                width: styleConfig.paperSize === 'letter' ? '215.9mm' : '210mm',
+                width: styleConfig.paperSize === 'letter' ? '216mm' : '210mm',
                 transition: 'transform 0.15s ease',
               }}
-              className="resume-preview-scaler space-y-4 shadow-xl print:shadow-none print:space-y-0"
+              className="space-y-4 shadow-xl"
             >
               <ResumeDocument
                 innerRef={documentRef}
@@ -865,11 +792,6 @@ export default function App() {
           </div>
         </main>
       )}
-
-      {/* Spotify Studio Playlist Display (kept alive on Portfolio & About Me views; excluded from CV print & full-screen games) */}
-      <div className={mainTab === 'portfolio' || mainTab === 'about' ? 'no-print block' : 'no-print hidden'}>
-        <SpotifyDisplay language={language} />
-      </div>
 
       {/* PRIVATE RESUME EDITOR GATE */}
       {isEditorRequestedViaUrl && (

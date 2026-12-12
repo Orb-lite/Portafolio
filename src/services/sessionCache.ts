@@ -12,7 +12,7 @@ import { ResumeProfileType } from '../data/defaultResume';
 // LocalStorage Keys
 const KEYS = {
   ADMIN_SESSION: 'ig_admin_session_auth_v2',
-  RESUME_CACHE_PREFIX: 'ig_cached_resume_v2_',
+  RESUME_CACHE_PREFIX: 'ig_cached_resume_',
   STYLE_CACHE: 'ig_cached_style_config_v1',
   GAME_COMODIN_SESSION: 'conveyor_realms_active_comodin_v1',
   GAME_PROGRESS: 'conveyor_realms_progress_v2',
@@ -87,7 +87,10 @@ export const clearAuthSessionCache = (): void => {
 // 2. RESUME EDITOR PERSISTENCE CACHE
 // ==========================================
 
+const RESUME_CACHE_SCHEMA_VERSION = 9;
+
 export interface CachedResumeData {
+  schemaVersion?: number;
   profile: ResumeProfileType;
   language: 'es' | 'en';
   data: ResumeData;
@@ -105,6 +108,7 @@ export const saveResumeToCache = (
   try {
     const key = `${KEYS.RESUME_CACHE_PREFIX}${profile}_${language}`;
     const payload: CachedResumeData = {
+      schemaVersion: RESUME_CACHE_SCHEMA_VERSION,
       profile,
       language,
       data,
@@ -126,7 +130,12 @@ export const getResumeFromCache = (
     const key = `${KEYS.RESUME_CACHE_PREFIX}${profile}_${language}`;
     const raw = localStorage.getItem(key);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed: CachedResumeData = JSON.parse(raw);
+    if (!parsed || parsed.schemaVersion !== RESUME_CACHE_SCHEMA_VERSION) {
+      localStorage.removeItem(key);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }

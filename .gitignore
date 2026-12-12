@@ -2,8 +2,24 @@ node_modules/
 build/
 dist/
 coverage/
-.aistudio/
 .DS_Store
 *.log
 .env*
 !.env.example
+.aistudio/
+/portfolio_assets/
+public/portfolio_assets/scores.mp4
+public/portfolio_assets/Acuarela1*
+public/portfolio_assets/GameJam_DevBot*
+public/portfolio_assets/Goblins_Castle*
+public/portfolio_assets/MyProject3*
+public/portfolio_assets/VDB*
+public/portfolio_assets/Video from Isaac*
+public/portfolio_assets/landscape.mp4
+public/portfolio_assets/unreal-project4-editor.mp4
+public/portfolio_assets/unreal-standalone-gameplay.mp4
+public/portfolio_assets/watercolor-interactive-environment.mp4
+public/portfolio_assets/artwork .png
+public/portfolio_assets/atworks .png
+public/portfolio_assets/atworks 1.png
+

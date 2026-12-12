@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Gamepad2,
   FolderOpen,
@@ -11,30 +11,30 @@ import {
   Layers,
   Cpu,
   Trophy,
+  Maximize2,
   X,
   Compass,
   CheckCircle2,
   ChevronRight,
+  Filter,
   Monitor,
   Flame,
   Boxes,
   ShieldCheck,
   Building2,
+  Lock,
   Info,
   Heart,
+  Zap,
   Award,
+  Timer,
+  RefreshCw,
+  PlayCircle,
+  Skull,
   Activity,
   Fish,
-  Images,
-  Palette,
-  Volume2,
-  VolumeX,
-  BookOpen,
 } from 'lucide-react';
-import realGameScreenshot from '../../assets/images/regenerated_image_1794206153590.png';
-import lastRelicKeyart from '../../assets/images/last_relic_oathbreaker_keyart.jpg';
-import { GddShowcaseModal } from './GddShowcaseModal';
-import { IS_GDD_PUBLICLY_RELEASED } from '../../data/gddData';
+import realGameScreenshot from '../../assets/images/conveyor_realms_preview.png';
 
 export interface LocalizedString {
   en: string;
@@ -46,164 +46,14 @@ export interface LocalizedArray {
   es: string[];
 }
 
-export type WorkClassification =
-  | 'aaa-studio'
-  | 'personal-rnd'
-  | 'enterprise-client'
-  | 'proprietary-platform';
-
-export type ShowcaseTheme =
-  | 'cyber'
-  | 'ocean'
-  | 'gold'
-  | 'emerald'
-  | 'architectural'
-  | 'indigo'
-  | 'sky'
-  | 'magenta'
-  | 'relic';
-
-interface ThemePalette {
-  label: LocalizedString;
-  cardBorder: string;
-  cardAccentTop: string;
-  badgeBg: string;
-  badgeText: string;
-  pillBg: string;
-  pillText: string;
-  ctaText: string;
-  modalHeader: string;
-  modalBanner: string;
-  modalIconBg: string;
-}
-
-const THEME_PALETTES: Record<ShowcaseTheme, ThemePalette> = {
-  cyber: {
-    label: { en: 'Cyber Arcade 3D', es: 'Arcade Cyber 3D' },
-    cardBorder: 'border-cyan-200/90 hover:border-cyan-500 hover:shadow-cyan-500/15',
-    cardAccentTop: 'from-cyan-500 via-sky-500 to-indigo-600',
-    badgeBg: 'bg-cyan-400 text-slate-950',
-    badgeText: 'bg-cyan-100 text-cyan-900 border border-cyan-300',
-    pillBg: 'bg-cyan-50 text-cyan-800 border border-cyan-200/80',
-    pillText: 'text-cyan-700',
-    ctaText: 'text-cyan-600 hover:text-cyan-800',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 border-b border-cyan-500/30',
-    modalBanner: 'bg-cyan-50 border-cyan-200 text-cyan-950',
-    modalIconBg: 'bg-cyan-500 text-slate-950',
-  },
-  ocean: {
-    label: { en: 'Aquatic 3D Edition', es: 'Edición Acuática 3D' },
-    cardBorder: 'border-teal-200/90 hover:border-teal-500 hover:shadow-teal-500/15',
-    cardAccentTop: 'from-teal-400 via-emerald-500 to-cyan-500',
-    badgeBg: 'bg-teal-400 text-slate-950',
-    badgeText: 'bg-teal-100 text-teal-900 border border-teal-300',
-    pillBg: 'bg-teal-50 text-teal-800 border border-teal-200/80',
-    pillText: 'text-teal-700',
-    ctaText: 'text-teal-600 hover:text-teal-800',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-teal-950 to-cyan-950 border-b border-teal-500/30',
-    modalBanner: 'bg-teal-50 border-teal-200 text-teal-950',
-    modalIconBg: 'bg-teal-500 text-slate-950',
-  },
-  gold: {
-    label: { en: 'AAA Console Broadcast', es: 'Consola AAA & Broadcast' },
-    cardBorder: 'border-amber-200/90 hover:border-amber-500 hover:shadow-amber-500/15',
-    cardAccentTop: 'from-amber-400 via-orange-500 to-yellow-500',
-    badgeBg: 'bg-amber-400 text-slate-950',
-    badgeText: 'bg-amber-100 text-amber-900 border border-amber-300',
-    pillBg: 'bg-amber-50 text-amber-900 border border-amber-200/80',
-    pillText: 'text-amber-700',
-    ctaText: 'text-amber-700 hover:text-amber-900',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-amber-950/70 to-slate-900 border-b border-amber-500/30',
-    modalBanner: 'bg-amber-50 border-amber-200 text-amber-950',
-    modalIconBg: 'bg-amber-500 text-slate-950',
-  },
-  emerald: {
-    label: { en: 'Industrial IoT Twin', es: 'Gemelo Digital IoT' },
-    cardBorder: 'border-emerald-200/90 hover:border-emerald-500 hover:shadow-emerald-500/15',
-    cardAccentTop: 'from-emerald-500 via-teal-500 to-green-600',
-    badgeBg: 'bg-emerald-400 text-slate-950',
-    badgeText: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
-    pillBg: 'bg-emerald-50 text-emerald-800 border border-emerald-200/80',
-    pillText: 'text-emerald-700',
-    ctaText: 'text-emerald-600 hover:text-emerald-800',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-emerald-950/70 to-slate-900 border-b border-emerald-500/30',
-    modalBanner: 'bg-emerald-50 border-emerald-200 text-emerald-950',
-    modalIconBg: 'bg-emerald-500 text-slate-950',
-  },
-  architectural: {
-    label: { en: 'ArchViz 3D Master Plan', es: 'ArchViz & Master Plan 3D' },
-    cardBorder: 'border-violet-200/90 hover:border-violet-500 hover:shadow-violet-500/15',
-    cardAccentTop: 'from-violet-500 via-purple-500 to-indigo-600',
-    badgeBg: 'bg-violet-400 text-slate-950',
-    badgeText: 'bg-violet-100 text-violet-900 border border-violet-300',
-    pillBg: 'bg-violet-50 text-violet-800 border border-violet-200/80',
-    pillText: 'text-violet-700',
-    ctaText: 'text-violet-600 hover:text-violet-800',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-violet-950/80 to-slate-900 border-b border-violet-500/30',
-    modalBanner: 'bg-violet-50 border-violet-200 text-violet-950',
-    modalIconBg: 'bg-violet-500 text-white',
-  },
-  indigo: {
-    label: { en: 'Simulation & EdTech 3D', es: 'Simulación & EdTech 3D' },
-    cardBorder: 'border-indigo-200/90 hover:border-indigo-500 hover:shadow-indigo-500/15',
-    cardAccentTop: 'from-indigo-500 via-blue-500 to-sky-500',
-    badgeBg: 'bg-indigo-400 text-slate-950',
-    badgeText: 'bg-indigo-100 text-indigo-900 border border-indigo-300',
-    pillBg: 'bg-indigo-50 text-indigo-800 border border-indigo-200/80',
-    pillText: 'text-indigo-700',
-    ctaText: 'text-indigo-600 hover:text-indigo-800',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 border-b border-indigo-500/30',
-    modalBanner: 'bg-indigo-50 border-indigo-200 text-indigo-950',
-    modalIconBg: 'bg-indigo-500 text-white',
-  },
-  sky: {
-    label: { en: 'Unreal R&D & Netcode', es: 'I+D Unreal & Netcode' },
-    cardBorder: 'border-sky-200/90 hover:border-sky-500 hover:shadow-sky-500/15',
-    cardAccentTop: 'from-sky-400 via-blue-500 to-cyan-600',
-    badgeBg: 'bg-sky-400 text-slate-950',
-    badgeText: 'bg-sky-100 text-sky-900 border border-sky-300',
-    pillBg: 'bg-sky-50 text-sky-800 border border-sky-200/80',
-    pillText: 'text-sky-700',
-    ctaText: 'text-sky-600 hover:text-sky-800',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-sky-950/80 to-slate-900 border-b border-sky-500/30',
-    modalBanner: 'bg-sky-50 border-sky-200 text-sky-950',
-    modalIconBg: 'bg-sky-500 text-slate-950',
-  },
-  magenta: {
-    label: { en: 'Concept Art & Visual Dev', es: 'Arte Conceptual & Visual Dev' },
-    cardBorder: 'border-fuchsia-200/90 hover:border-fuchsia-500 hover:shadow-fuchsia-500/15',
-    cardAccentTop: 'from-fuchsia-500 via-pink-500 to-rose-500',
-    badgeBg: 'bg-fuchsia-400 text-slate-950',
-    badgeText: 'bg-fuchsia-100 text-fuchsia-900 border border-fuchsia-300',
-    pillBg: 'bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200/80',
-    pillText: 'text-fuchsia-700',
-    ctaText: 'text-fuchsia-600 hover:text-fuchsia-800',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-fuchsia-950/70 to-slate-900 border-b border-fuchsia-500/30',
-    modalBanner: 'bg-fuchsia-50 border-fuchsia-200 text-fuchsia-950',
-    modalIconBg: 'bg-fuchsia-500 text-white',
-  },
-  relic: {
-    label: { en: 'Game Design · GDD v2.0', es: 'Diseño de Juego · GDD v2.0' },
-    cardBorder: 'border-rose-200/90 hover:border-rose-500 hover:shadow-rose-500/15',
-    cardAccentTop: 'from-rose-600 via-amber-500 to-orange-600',
-    badgeBg: 'bg-rose-500 text-white',
-    badgeText: 'bg-rose-100 text-rose-900 border border-rose-300',
-    pillBg: 'bg-rose-50 text-rose-800 border border-rose-200/80',
-    pillText: 'text-rose-700',
-    ctaText: 'text-rose-700 hover:text-rose-900',
-    modalHeader: 'bg-gradient-to-r from-slate-950 via-rose-950/75 to-amber-950/70 border-b border-rose-500/30',
-    modalBanner: 'bg-rose-50 border-rose-200 text-rose-950',
-    modalIconBg: 'bg-rose-600 text-white',
-  },
-};
+export type WorkClassification = 'aaa-studio' | 'personal-rnd' | 'enterprise-client' | 'proprietary-platform';
 
 export interface ProjectItem {
   id: string;
   title: LocalizedString;
   subtitle: LocalizedString;
-  category: 'all' | 'playable-games' | 'game-design' | 'virtual-env' | 'aaa-games' | 'simulation' | 'art';
+  category: 'all' | 'virtual-env' | 'aaa-games' | 'simulation' | 'art';
   categoryLabel: LocalizedString;
-  theme: ShowcaseTheme;
   workClassification: WorkClassification;
   year: string;
   engine: string;
@@ -217,21 +67,13 @@ export interface ProjectItem {
   techStack: string[];
   externalUrl?: string;
   externalLabel?: LocalizedString;
+  channelUrl?: string;
+  channelLabel?: LocalizedString;
   mobyGamesUrl?: string;
   galleryImages?: Array<{ src: string; caption?: LocalizedString }>;
+  extraVideoSrc?: string;
   featured?: boolean;
 }
-
-const WORLD_THEMES = [
-  { id: 'cyber_grid', name: 'Cyber Grid', tag: 'Neon Future', src: '/assets/worlds/cyber_grid.jpg', game: 'conveyor' as const },
-  { id: 'chess_kingdom', name: 'Chess Kingdom', tag: 'Royal Board', src: '/assets/worlds/chess_kingdom.jpg', game: 'conveyor' as const },
-  { id: 'golden_vault', name: 'Golden Vault', tag: 'Bullion', src: '/assets/worlds/golden_vault.jpg', game: 'conveyor' as const },
-  { id: 'banana_paradise', name: 'Banana Paradise', tag: 'Tropics', src: '/assets/worlds/banana_paradise.jpg', game: 'conveyor' as const },
-  { id: 'sky_isles', name: 'Sky Isles', tag: 'Cloudscape', src: '/assets/worlds/sky_isles.jpg', game: 'conveyor' as const },
-  { id: 'turbo_circuit', name: 'Turbo Circuit', tag: 'Velocity', src: '/assets/worlds/turbo_circuit.jpg', game: 'conveyor' as const },
-  { id: 'land_forest', name: 'Land Forest', tag: 'Timberland', src: '/assets/worlds/land_forest.jpg', game: 'conveyor' as const },
-  { id: 'coral_cove', name: 'Coral Cove', tag: 'Fish Feeder', src: '/assets/worlds/coral_cove.jpg', game: 'fish' as const },
-];
 
 export const PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
@@ -241,223 +83,234 @@ export const PORTFOLIO_PROJECTS: ProjectItem[] = [
       es: 'Conveyor Realms (Tile Absorber 3D)',
     },
     subtitle: {
-      en: 'Original Playable 3D Action-Puzzle Engine, Runners & 9 World Biomes',
-      es: 'Motor Puzzle-Acción 3D Original Jugable, Runners y 9 Biomas Temáticos',
+      en: 'Original Playable 3D Action-Puzzle Engine, Runners & Evolving Wildcard Architecture',
+      es: 'Motor de Puzzle-Acción 3D Original Jugable, Runners y Arquitectura de Comodines',
     },
-    category: 'playable-games',
+    category: 'virtual-env',
     categoryLabel: {
       en: 'Playable 3D Game & Engine',
-      es: 'Videojuego 3D Jugable',
+      es: 'Videojuego 3D Jugable & Motor',
     },
-    theme: 'cyber',
     workClassification: 'personal-rnd',
     year: '2026',
-    engine: 'Three.js / WebGL / TypeScript',
+    engine: 'Three.js / WebGL / TypeScript / React',
     mediaType: 'video',
-    mediaSrc: '/assets/aistudio/tile_absorber_64df8e71.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/tile-absorber-gameplay.jpg',
+    mediaSrc: '/assets/videos/conveyor-realms-gameplay.mp4',
+    thumbnailSrc: realGameScreenshot,
     mediaNote: {
-      en: '1080p direct gameplay capture of Conveyor Realms (Level 8 • Chess Kingdom) + official Victory/Game Over pop-up screens and 9 procedural 3D world themes.',
-      es: 'Captura directa en 1080p de Conveyor Realms (Nivel 8 • Chess Kingdom) + pantallas pop-up oficiales de Victoria/Derrota y 9 temas procedurales 3D.',
+      en: 'Real gameplay video capture of Conveyor Realms (Tile Absorber 3D) engineered by Isaac Gómez Estrada in Three.js with orthogonal conveyor tracks, 3-tier wildcards, chain bombs/rainbows, and Supabase cloud leaderboards.',
+      es: 'Video de gameplay real de Conveyor Realms (Tile Absorber 3D) desarrollado por Isaac Gómez Estrada en Three.js con pistas ortogonales, comodines de 3 tiers, fichas explosivas/arcoiris en cadena y rankings en Supabase.',
     },
     description: {
-      en: 'A high-speed 3D spatial puzzle-action game designed, architected, and built from scratch. Features color-coded autonomous runners patrolling an isometric floating tile grid on elevated conveyor belts, exposed-edge tile absorption algorithms, a 3-tier tactical wildcard system, streak XP scoring, and Supabase cloud leaderboards. Audio Credits: +1 (809) 716-1036 Rafael E. Espada.',
-      es: 'Videojuego de puzzle-acción espacial en 3D diseñado, arquitecturado y programado desde cero. Incluye runners autónomos por color patrullando una cuadrícula flotante sobre bandas transportadoras, algoritmos de absorción perimetral, comodines tácticos de 3 tiers, economía de rachas XP y récords globales en Supabase. Créditos de Audio: +1 (809) 716-1036 Rafael E. Espada.',
+      en: 'A high-speed 3D spatial puzzle-action game designed, architected, and built from scratch. Features color-coded autonomous runners patrolling an isometric floating tile grid on elevated conveyor belts. Incorporates exposed-edge tile absorption algorithms, bomb & rainbow chain reactions, an evolving 3-tier wildcard system, 9 procedural WebGL biomes, and a 5-heart asynchronous life regeneration system.',
+      es: 'Videojuego de puzzle-acción espacial en 3D diseñado, arquitecturado e implementado desde cero. Incluye runners autónomos por color sobre bandas transportadoras elevadas, absorción perimetral expuesta, detonaciones en cadena (bomba/arcoiris), comodines de 3 tiers, 9 biomas WebGL y economía de vidas con regeneración asíncrona.',
     },
     highlights: {
       en: [
-        '1080p 60 FPS Three.js engine with orthogonal conveyor loops and spatial raycasting',
-        'Exposed-edge tile absorption algorithm evaluating perimeter obstruction in real time',
-        '3-tier evolving wildcard system (9 tactical abilities, 1 use per level)',
-        '9 handcrafted world biomes (Cyber Grid, Chess Kingdom, Golden Vault, Sky Isles, etc.) & custom Victory/Defeat pop-ups',
-        'Audio Credits: +1 (809) 716-1036 Rafael E. Espada · Original Soundtrack & Audio Design',
+        'Autonomous 3D Runners & Orthogonal Conveyor Loop: Directional path routing with color queue state machine and collision detection',
+        'Exposed-Edge Tile Absorption Algorithm: Evaluates real-time obstruction masks so only unblocked outer-tier tiles can be absorbed',
+        'Special Bomb & Rainbow Tiles + 3-Tier Wildcards: Explosive chain clearing and tactical trade-off skills',
+        'Dynamic Streak XP & Star Ratings: Exponential combo multipliers, 3-star ratings, and 9 procedural WebGL biomes',
+        '5-Heart Life & Death Economy: 5-slot queue overflow penalty, 20-minute regeneration clock, and emergency rescue',
+        'Cloud Highscore & Session Caching: Supabase real-time leaderboard integration with localStorage session persistence',
       ],
       es: [
-        'Motor Three.js a 60 FPS en 1080p con bandas transportadoras ortogonales y raycasting espacial',
-        'Algoritmo de absorción perimetral expuesta evaluando bloqueos en tiempo real',
-        'Comodines evolutivos en 3 tiers (9 habilidades tácticas con límite de 1 uso por nivel)',
-        '9 biomas y temas de mundo (Cyber Grid, Chess Kingdom, Golden Vault, Sky Isles, etc.) con pop-ups ilustrados de Victoria/Derrota',
-        'Créditos de Audio: +1 (809) 716-1036 Rafael E. Espada · Música Original y Diseño de Audio',
+        'Runners 3D Autónomos y Circuito Ortogonal: Ruteo direccional con máquina de estados de cola y trazado de colisiones',
+        'Algoritmo de Absorción Perimetral Expuesta: Evalúa obstrucciones en tiempo real para liberar piezas de afuera hacia adentro',
+        'Fichas Bomba & Arcoiris + Comodines de 3 Tiers: Detonación en cadena y habilidades tácticas evolutivas',
+        'XP Dinámica por Rachas y Estrellas: Multiplicadores de combo, evaluación de 1 a 3 estrellas y 9 biomas procedurales',
+        'Economía de Vida y Muerte de 5 Corazones: Control de saturación de cola, regeneración de 20 min y rescate de emergencia',
+        'Récord Global en Supabase y Caché Offline: Persistencia automática por nivel y ranking compartido',
       ],
     },
-    techStack: ['Three.js', 'WebGL', 'TypeScript', 'React 19', 'Supabase SQL', 'Procedural Shaders', 'Web Audio API', 'Audio: Rafael E. Espada'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/thumbs/tile-absorber-gameplay.jpg',
-        caption: {
-          en: 'Live Gameplay Capture — Level 8 (Chess Kingdom) with special bombs/keys & conveyor queue',
-          es: 'Gameplay en Vivo — Nivel 8 (Chess Kingdom) con piezas especiales y banda perimetral',
-        },
-      },
-      {
-        src: '/portfolio_assets/conveyor-realms-gameplay.png',
-        caption: {
-          en: 'Conveyor Realms Web HUD — Runner dock, progression bar, and tactical power-up bar',
-          es: 'HUD Web de Conveyor Realms — Dock de runners, barra de progreso y comodines tácticos',
-        },
-      },
-      {
-        src: '/portfolio_assets/tile-absorber-thumb.jpg',
-        caption: {
-          en: 'Cyber Arcade Key Art — Promotional cover for Download Ads & Showcase banner',
-          es: 'Arte Clave Arcade Cyber — Portada promocional para anuncios y vitrina',
-        },
-      },
-      {
-        src: '/portfolio_assets/conveyor-realms-mockup.png',
-        caption: {
-          en: 'Landscape Tablet & Mobile Viewport Presentation Mockup',
-          es: 'Presentación en Viewport Landscape para Móvil y Tablet',
-        },
-      },
-      {
-        src: '/assets/popups/conveyor_win_es.png',
-        caption: {
-          en: 'Victory Pop-Up Artwork (3 Stars • Level Complete & Download CTA)',
-          es: 'Pop-Up de Victoria (3 Estrellas • Nivel Completado y CTA de Descarga)',
-        },
-      },
-      {
-        src: '/assets/popups/conveyor_lose_es.png',
-        caption: {
-          en: 'Queue Overflow Defeat Pop-Up Artwork (Sad Black Tiles & Retry CTA)',
-          es: 'Pop-Up de Derrota por Saturación (Fichas Negras Tristes y Reintento)',
-        },
-      },
+    techStack: [
+      'Three.js',
+      'WebGL',
+      'TypeScript',
+      'React 19',
+      'Supabase Cloud',
+      'Procedural Shaders',
+      'Web Audio API',
+      'Tailwind CSS',
     ],
     featured: true,
   },
   {
     id: 'fish-feeder-3d',
     title: {
-      en: 'Fish Feeder - Aquatic 3D Pearl Edition',
-      es: 'Fish Feeder - Edición Acuática 3D de Perlas',
+      en: 'Fish Feeder 3D (Coral Cove Ocean Edition)',
+      es: 'Fish Feeder 3D (Edición Oceánica Coral Cove)',
     },
     subtitle: {
-      en: 'Ocean Reef Theme, 3D Fish Runners, Combo Pearls & Animated Coral Track',
-      es: 'Tema Arrecife de Coral, Peces 3D, Perlas Especiales y Pista Acuática',
+      en: 'Procedural Marine Species, 3-Layer Pearl Shields & Aquatic Conveyor Mechanics',
+      es: 'Especies Marinas Procedurales, Perlas con Escudos de 3 Capas y Mecánicas Oceánicas',
     },
-    category: 'playable-games',
+    category: 'virtual-env',
     categoryLabel: {
-      en: 'Playable 3D Game & Edition',
-      es: 'Videojuego 3D Jugable (Acuático)',
+      en: 'Playable 3D Marine Puzzle',
+      es: 'Puzzle Marino 3D Jugable',
     },
-    theme: 'ocean',
     workClassification: 'personal-rnd',
     year: '2026',
-    engine: 'Three.js / WebGL / TypeScript',
+    engine: 'Three.js / WebGL / Procedural Fauna',
     mediaType: 'video',
-    mediaSrc: '/assets/aistudio/Fish_feeder_6c148142.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/fish-feeder-gameplay.jpg',
+    mediaSrc: '/assets/videos/fish-feeder-gameplay.mp4',
+    thumbnailSrc: '/assets/worlds/coral_cove.jpg',
     mediaNote: {
-      en: '1080p direct gameplay capture of Fish Feeder (Level 11 • Coral Reef): 3D fish runners, iridescent pearls, water stream conveyor, and custom ocean pop-ups.',
-      es: 'Captura directa en 1080p de Fish Feeder (Nivel 11 • Arrecife de Coral): Peces 3D en pista acuática, perlas iridiscentes especiales y pop-ups oceánicos propios.',
+      en: 'Real gameplay video capture of Fish Feeder 3D: procedural swimming fish (Clownfish, Blue Tang, Angler, Axolotl, Puffer, Lionfish, Sea Turtle, Betta), 3-layer iridescent pearl shields, and aquatic power-ups.',
+      es: 'Video de gameplay real de Fish Feeder 3D: peces procedurales en 3D (Payaso, Cirujano, Pez Rape, Ajolote, Globo, León, Tortuga, Betta), perlas iridiscentes con escudos de 3 capas y comodines acuáticos.',
     },
     description: {
-      en: 'Coastal underwater variant of the 3D Conveyor Engine re-themed around playful 3D fish runners collecting glowing ocean pearls across shallow reef sandbars. Includes pearl power-ups, 6-column feeder dock UI, Coral Cove ambient soundtrack, and dedicated Aquatic victory & defeat pop-ups. Audio Credits: +1 (809) 716-1036 Rafael E. Espada.',
-      es: 'Edición acuática y costera del motor Conveyor 3D ambientada con peces 3D animados recolectando perlas marinas brillantes sobre bancos de coral. Incluye perlas especiales explosivas, dock de 6 carriles, ambientación de Coral Cove y pop-ups temáticos propios. Créditos de Audio: +1 (809) 716-1036 Rafael E. Espada.',
+      en: 'An aquatic companion edition built atop the custom Three.js conveyor engine. Players deploy color-coded 3D fish onto a luminous ocean reef current to devour exposed pearls, crack 3-layer protective sea-shields, trigger chain-reaction special pearls, and master underwater tempo.',
+      es: 'Edición acuática construida sobre el motor personalizado en Three.js. Los jugadores despliegan peces 3D codificados por color sobre una corriente marina para absorber perlas expuestas, quebrar escudos de hasta 3 capas, activar perlas especiales en cadena y dominar el ritmo submarino.',
     },
     highlights: {
       en: [
-        'Full 3D fish runner rigs replacing cubic bots with swimming fins & aquatic particle wakes',
-        'Iridescent pearl shader materials, star-pearl wildcards, and underwater refraction vibe',
-        'Dedicated Coral Cove theme with custom Victory / Defeat Ocean Pop-Ups (EN/ES)',
-        'Shared Supabase leaderboard & landscape mobile rewarded ad showcase',
-        'Audio Credits: +1 (809) 716-1036 Rafael E. Espada · Original Soundtrack & Aquatic Audio Design',
+        '8 Procedural 3D Marine Species: Individually sculpted geometries in FofMeshFactory with sinusoidal tail-wag locomotion',
+        'Dynamic Pearls & 3-Layer Bubble Shields: Multi-hit protective shells that shatter progressively as outer pearls are fed',
+        'Aquatic Power-Ups & Chain Pearls: Bubble-breaker shockwaves, sonar wave slowdown, and prismatic rainbow fish',
+        'Ocean Day/Night Moods & Sound Synthesis: Real-time Web Audio underwater bubble effects and synchronized Supabase leaderboards',
       ],
       es: [
-        'Modelado y animación de peces 3D con aleteo continuo y estelas de burbujas en pista',
-        'Materiales de perlas iridiscentes, perlas explosivas y ambientación submarina Coral Cove',
-        'Tema visual Coral Cove dedicado con Pop-Ups oceánicos de Victoria y Derrota (ES/EN)',
-        'Leaderboard en Supabase y formato móvil landscape integrado en Rewarded Ads',
-        'Créditos de Audio: +1 (809) 716-1036 Rafael E. Espada · Música Original y Diseño de Audio Acuático',
+        '8 Especies Marinas Procedurales en 3D: Geometrías escultóricas en FofMeshFactory con nado sinusoidal en aleta y cola',
+        'Perlas Dinámicas & Escudos de 3 Capas: Burbujas protectoras multicapa que se fracturan al despejar el perímetro',
+        'Comodines Acuáticos & Perlas en Cadena: Pulso rompe-burbujas, calma oceánica y pez prismático universal',
+        'Ambiente Día/Noche y Síntesis Sonora: Audio procedural de burbujas en tiempo real y récords sincronizados con Supabase',
       ],
     },
-    techStack: ['Three.js', 'Aquatic Shaders', 'TypeScript', 'React 19', 'Supabase', 'Web Audio API', 'Audio: Rafael E. Espada'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/thumbs/fish-feeder-gameplay.jpg',
-        caption: {
-          en: 'Live Gameplay Capture — Level 11 Ocean Pearls & Coral Sandbar Board',
-          es: 'Gameplay en Vivo — Nivel 11 Perlas Oceánicas y Tablero de Coral',
-        },
-      },
-      {
-        src: '/assets/aistudio/image_d3be3235.png',
-        caption: {
-          en: 'Fish Feeder Key Art Thumbnail — Ocean Puzzle Promotion Banner',
-          es: 'Miniatura Clave Fish Feeder — Banner Promocional del Océano',
-        },
-      },
-      {
-        src: '/assets/worlds/coral_cove.jpg',
-        caption: {
-          en: 'Coral Cove Biome Texture & Environmental Backdrop',
-          es: 'Bioma Coral Cove — Textura de Arrecife y Fondo Marino',
-        },
-      },
-      {
-        src: '/assets/popups/fof_win_es.png',
-        caption: {
-          en: 'Aquatic Victory Pop-Up (3 Stars & Pearl Burst)',
-          es: 'Pop-Up de Victoria Acuática (3 Estrellas y Explosión de Perlas)',
-        },
-      },
-      {
-        src: '/assets/popups/fof_lose_es.png',
-        caption: {
-          en: 'Aquatic Defeat Pop-Up (Queue Full & Reintentar)',
-          es: 'Pop-Up de Derrota Acuática (Cola Llena y Reintento)',
-        },
-      },
+    techStack: [
+      'Three.js',
+      'Procedural 3D Fauna',
+      'TypeScript',
+      'Web Audio API',
+      'Supabase Cloud',
+      'React 19',
     ],
     featured: true,
   },
   {
-    id: 'the-last-relic-oathbreaker',
+    id: 'valdris-chronicle-last-relic',
     title: {
-      en: 'The Last Relic — GDD & Pitch Deck',
-      es: 'The Last Relic — GDD y Pitch Deck',
+      en: 'Valdris Chronicle: Last Relic — Episode I (UE5 200-Player PvPvE)',
+      es: 'Valdris Chronicle: Last Relic — Episodio I (PvPvE UE5 para 200 Jugadores)',
     },
     subtitle: {
-      en: '200-Player Dark Medieval PvPvE Battle Royale · Duos/Trios/Quads & 1v199 Solo',
-      es: 'Battle Royale Táctico Medieval PvPvE (200 Jugadores) · Equipos Unidos y Errante Solo',
+      en: 'Dimpz Games Original IP · Tactical TPS Battle Royale & Dark Medieval Action (5-Act Match Loop, Decoupled Mastery, Zero P2W)',
+      es: 'IP Original Dimpz Games · Battle Royale Táctico TPS y Acción Dark Medieval (Loop de 5 Actos, Maestría Desacoplada, Cero P2W)',
     },
-    category: 'game-design',
+    category: 'virtual-env',
     categoryLabel: {
-      en: 'Game Design Doc (GDD)',
-      es: 'Diseño de Videojuego (GDD)',
+      en: 'UE5 Action PvPvE & GDD',
+      es: 'PvPvE UE5 & Game Design',
     },
-    theme: 'relic',
     workClassification: 'personal-rnd',
     year: '2026',
-    engine: 'Game Design Doc · Unreal Engine 5 Spec',
-    mediaType: 'image',
-    mediaSrc: lastRelicKeyart,
-    thumbnailSrc: lastRelicKeyart,
+    engine: 'Unreal Engine 5 (Replication Graph · Direct3D 12)',
+    mediaType: 'video',
+    mediaSrc: '/assets/aistudio/mp4_3de8bc9b.mp4',
+    thumbnailSrc: '/assets/aistudio/image_c05930f7_b8d13f83.jpg',
     mediaNote: {
-      en: 'Original IP Game Design Document & 10-Slide Pitch Deck: 200-player Valdris PvPvE Battle Royale in Unreal Engine 5.',
-      es: 'Documento Maestro de Diseño (IP Original) y Pitch Deck de 10 diapositivas: Battle Royale PvPvE en Valdris para 200 jugadores en UE5.',
+      en: "Playable UE5 64-bit prototype (VC_LastRelicPreview) paired with Dimpz Games' Master GDD: directional sword/shield Parry (1.60x Riposte), arcane Ether Seals, Black Bell Executioner & Catacomb Warden boss encounters, live minimap & 25m/70m/120m threat alerts, and Episode I relic gear sets.",
+      es: 'Prototipo jugable en UE5 de 64 bits (VC_LastRelicPreview) junto al Master GDD de Dimpz Games: Parry/Riposte direccional (1.60x), Sellos de Éter, jefes Black Bell Executioner y Catacomb Warden, minimapa con alertas tácticas (25m/70m/120m) y sets del Episodio I.',
     },
     description: {
-      en: 'Original 200-player TPS dark medieval PvPvE Battle Royale set in Valdris: Duos, Trios, and Quads stay united and win together as a company, while Wanderer Mode (1 vs 199) crowns 1 sole victor in the Throne Room.',
-      es: 'Battle Royale táctico en tercera persona ambientado en el continente maldito de Valdris: los Dúos, Tríos y Cuartetos nunca se separan y ganan en conjunto, mientras que solo el Modo Errante (1 vs 199) tiene 1 único ganador.',
+      en: 'Original IP by Dimpz Games designed for 200 concurrent players in Unreal Engine 5 (Replication Graph, Direct3D 12) across a 15–18 minute 5-Act match loop beneath The Abyssal Ash. Every player enters identically as a Warrior and forges their discipline (Sword, Club, Axe, Dual Hand-Crossbow Archer, Wizard, or Druid) through 3 isolated tracks—Attack Type, Defense Level, and Standalone Weapon Mastery—paired with 8 Ether Seals, 90 zero-stat cosmetic skins, and 4 strategic biomes with dynamic 3-month seasonal storms.',
+      es: 'IP original de Dimpz Games diseñada en Unreal Engine 5 (Replication Graph, Direct3D 12) para 200 jugadores simultáneos en partidas de 5 Actos (15–18 min) bajo The Abyssal Ash. Todos comienzan idénticos como Warrior y forjan su disciplina (Sword, Club, Axe, Archer con ballestas duales, Wizard o Druid) mediante 3 ejes desacoplados —Attack Type, Defense Level y Weapon Mastery—, 8 Sellos de Éter, 90 skins cosméticas sin ventaja estadística (Cero Pay-to-Win) y 4 biomas estratégicos con tormentas estacionales de 3 meses.',
     },
     highlights: {
       en: [
-        '5-Act Cycle: 60s squad respawn in Acts I–III (requires 1+ alive; all die = squad wipe) & zero respawns starting Act IV with unbreakable co-op victory',
-        'Zero fixed classes: 5 Valdris Quality Tiers (Rusted Forge to Royal Vestige), Vial Belt (1–4) & 8 swappable Aether Seals',
-        '4 escalating PvE Monster Tiers + Mastery (100 lv = 1 Mastery, 35% Gold cap) & Match-Up System scaling monster HP at Lobby Mean + 100 Levels',
-        'Universal Paladin HP curve (+10 HP/lv), UE5 Replication Graph (50–80m) & multilayer Anti-Cheat (Kernel + Anti-ESP + telemetry)',
+        '200-Player 5-Act Match Loop (15–18 min): Oath Mode (Duos/Trios/Quads, 60s respawn in Acts I–III, Coronation hierarchy King/Captain/Colonel/Sergeant) & Wanderer Mode (1 vs 199 solo sudden death)',
+        'Decoupled Progression & Zero Pay-to-Win: Separate Attack Type, Defense Level & Weapon Mastery tracks; 90 Episode I Transmog skins never touch server-authoritative hitboxes, parry frames, or i-frames',
+        '6 Combat Disciplines & 8 Magic-Scaled Ether Seals: Sword/Club/Axe Warriors, Dual Hand-Crossbow Archer (1/hand), Wizard, and Druid wielding Bastion, Gravity, Execution, Cataclysm, Storm, Translation, Aegis & Restoration seals',
+        '4 Biomes, PvE Difficulty Tiers & 4-Season World Cycle: The Citadel, Catacombs of the Nameless King, Miasma Marshes & Forest of Spires with Toxic Miasma, Glacial Ice, and Scorching Heat seasonal storms + holiday loot events',
+        'Playable UE5 Milestone 0 + Publisher Vertical Slice Blueprint: Standalone 64-bit combat loop live (VC_LastRelicPreview) structured for a 10–15 min co-development Vertical Slice demo',
       ],
       es: [
-        'Ciclo de 5 Actos: respawn de 60s en Actos I–III (requiere 1+ miembro vivo; si mueren todos = eliminación) y cero respawn desde el Acto IV',
-        'Sin clases fijas: 5 Tiers de Valdris, curva universal de vida Paladín (+10 HP/nv), Cinturón de Viales (1–4) y 8 Sellos de Éter',
-        '4 Niveles PvE + Mastery cada 100 niveles (tope 35% Gold Tier) y Match-Up System con vida de monstruos a Nivel Medio de Partida + 100',
-        'Arquitectura UE5 (200 jugadores): Replication Graph (50–80m), autoridad de servidor y Anti-Cheat multicapa (Kernel + Anti-ESP + telemetría)',
+        'Loop de 5 Actos para 200 Jugadores (15–18 min): Oath Mode (Dúos/Tríos/Escuadras con respawn 60s en Actos I–III y Coronación King/Captain/Colonel/Sergeant) y Wanderer Mode (1 vs 199 sin respawn)',
+        'Progresión Desacoplada y Cero Pay-to-Win: 3 ejes aislados (Attack Type, Defense Level y Weapon Mastery); las 90 skins del Episodio I son puramente cosméticas con hitboxes, parry e i-frames invariantes en servidor',
+        '6 Disciplinas de Combate y 8 Sellos de Éter: Sword, Club, Axe, Archer (ballestas duales 1 por mano), Wizard y Druid combinando Sellos (Bastion, Gravity, Execution, Cataclysm, Storm, Translation, Aegis y Restoration)',
+        '4 Biomas, 4 Tiers PvE y Clima Estacional de 3 Meses: Ciudadela, Catacumbas del Rey Sin Nombre, Pantanos Miasma y Bosque de Agujas bajo Tormentas Tóxica, Glacial o Ígnea sin reconstruir geometría',
+        'Prototipo UE5 Jugable + Plan Vertical Slice: Loop de combate en 64 bits activo (VC_LastRelicPreview) estructurado para demo Vertical Slice de 10–15 min y alianza de co-desarrollo con estudios de arte',
       ],
     },
-    techStack: ['Original IP Design', 'Paladin HP Curve', 'Match-Up & PvE Loot', 'UE5 & Anti-Cheat'],
+    techStack: [
+      'Unreal Engine 5',
+      'Replication Graph (50–80m)',
+      'Direct3D 12 · 200-Player PvPvE',
+      'Parry/Riposte & Server Math',
+      'Niagara 4-Season Weather VFX',
+      'Master GDD & Vertical Slice',
+    ],
+    galleryImages: [
+      {
+        src: '/assets/aistudio/image_c05930f7_b8d13f83.jpg',
+        caption: {
+          en: 'Official Emblem: Valdris Chronicle — Last Relic (Episode I · Dimpz Games)',
+          es: 'Emblema Oficial: Valdris Chronicle — Last Relic (Episodio I · Dimpz Games)',
+        },
+      },
+      {
+        src: '/assets/aistudio/WhatsApp_Image_2026-11-19_at_12.36.41_PM_6c207091.jpg',
+        caption: {
+          en: '6 Forged Warrior Disciplines: Sword Warrior, Club Warrior, Dual Hand-Crossbow Archer, Wizard, Druid & Axe Warrior',
+          es: 'Las 6 Disciplinas de Valdris: Sword Warrior, Club Warrior, Archer Dual, Wizard, Druid y Axe Warrior',
+        },
+      },
+      {
+        src: '/assets/aistudio/WhatsApp_Image_2026-11-19_at_1.35.04_PM_285fe69f.jpg',
+        caption: {
+          en: 'World of Valdris Key Art: Warrior beneath The Abyssal Ash storm approaching The Citadel',
+          es: 'Arte Clave de Valdris: Guerrero bajo la tormenta Abyssal Ash frente a las ruinas de La Ciudadela',
+        },
+      },
+      {
+        src: '/assets/aistudio/Gemini_Generated_Image_r6q2ekr6q2ekr6q2__1__ef5a908e.jpg',
+        caption: {
+          en: 'Catacombs of the Nameless King: Sealed Altar/Vault Guardian & Cursed Relic chest encounter',
+          es: 'Catacumbas del Rey Sin Nombre: Guardián espectral custodiando cofres sellados y reliquias malditas',
+        },
+      },
+      {
+        src: '/assets/aistudio/set-sword-warrior-13_vestige_of_the_iron_crown_set_12642a72.jpg',
+        caption: {
+          en: 'Sword Warrior (Edge & Riposte 1.60x) — Vestige of the Iron Crown Set (Royal Gold Tier · Lv.88)',
+          es: 'Sword Warrior (Parry & Riposte 1.60x) — Vestige of the Iron Crown Set (Tier Oro · Nv.88)',
+        },
+      },
+      {
+        src: '/assets/aistudio/set-axe-warrior-15_supreme_last_cleaver_set_67d4e615.jpg',
+        caption: {
+          en: 'Axe Warrior (Brutal Cleave Vanguard) — Supreme Last Cleaver Set (Royal Gold Tier · Lv.100)',
+          es: 'Axe Warrior (Brutal Cleave Vanguard) — Supreme Last Cleaver Set (Tier Oro · Nv.100)',
+        },
+      },
+      {
+        src: '/assets/aistudio/set-club-warrior-15_sovereign_fortress_set_c68f4bfd.jpg',
+        caption: {
+          en: 'Club Warrior (Crushing Shock Juggernaut) — Sovereign Fortress Set (Royal Gold Tier · Lv.100)',
+          es: 'Club Warrior (Crushing Shock Juggernaut) — Sovereign Fortress Set (Tier Oro · Nv.100)',
+        },
+      },
+      {
+        src: '/assets/aistudio/set-archer-15_supreme_eye_of_the_crown_set_ee26be4f.jpg',
+        caption: {
+          en: 'Archer (Dual Hand-Crossbows 1/Hand) — Supreme Eye of the Crown Set (Royal Gold Tier · Lv.100)',
+          es: 'Archer (Ballestas Duales 1/Mano) — Supreme Eye of the Crown Set (Tier Oro · Nv.100)',
+        },
+      },
+      {
+        src: '/assets/aistudio/set-wizard-12_cursed_tempest_set_47b78609.jpg',
+        caption: {
+          en: 'Wizard (Offensive Arcane & Ether Seals) — Cursed Tempest Set (Cursed Relic Purple · Lv.80)',
+          es: 'Wizard (Hechicería Arcana & Sellos de Éter) — Cursed Tempest Set (Reliquia Púrpura · Nv.80)',
+        },
+      },
+    ],
+    externalUrl: 'https://github.com/Orb-lite/Game-Design-document',
+    externalLabel: {
+      en: 'Read Master GDD (GitHub)',
+      es: 'Ver Master GDD (GitHub)',
+    },
     featured: true,
   },
   {
@@ -473,175 +326,371 @@ export const PORTFOLIO_PROJECTS: ProjectItem[] = [
     category: 'aaa-games',
     categoryLabel: {
       en: 'AAA Games & Co-Dev',
-      es: 'Videojuegos AAA & Co-Dev',
+      es: 'Videojuegos AAA & Co-Desarrollo',
     },
-    theme: 'gold',
     workClassification: 'aaa-studio',
     year: '2024',
     engine: 'Frostbite Engine',
     mediaType: 'video',
     youtubeId: 'ubRvxZC4jGI',
-    thumbnailSrc: 'https://img.youtube.com/vi/ubRvxZC4jGI/hqdefault.jpg',
+    thumbnailSrc: 'https://img.youtube.com/vi/ubRvxZC4jGI/maxresdefault.jpg',
     mediaNote: {
-      en: 'Shipped AAA console title co-developed under studio NDA at DEVBOT for EA Sports. Demonstrated via official EA gameplay showcase and verified MobyGames credits.',
-      es: 'Título AAA de consola co-desarrollado bajo NDA en DEVBOT para EA Sports. Demostrado mediante gameplay oficial de EA y créditos verificados en MobyGames.',
+      en: 'Shipped AAA console title co-developed under studio NDA at DEVBOT for EA Sports. Publicly demonstrated via official EA gameplay showcase and verified MobyGames credits.',
+      es: 'Título AAA de consola co-desarrollado bajo estricto acuerdo de confidencialidad (NDA) en DEVBOT para EA Sports. Demostrado mediante gameplay oficial de EA y créditos verificados en MobyGames.',
     },
     description: {
-      en: 'Verified public credit on MobyGames for flagship sports release EA Sports College Football 25. Provided critical Technical Art and QA support across UI/UX systems, Frostbite engine pipelines, initial playable build performance, and console certification for PS5 and Xbox Series X/S.',
-      es: 'Crédito público verificado en MobyGames para el lanzamiento insignia EA Sports College Football 25. Soporte crítico como Artista Técnico y QA en sistemas de UI/UX, pipelines en Frostbite Engine, rendimiento a 60+ FPS y certificación para PS5 y Xbox Series X/S.',
+      en: 'Verified public credit on MobyGames for flagship sports release EA Sports College Football 25. Co-developed at DEVBOT for premier global publisher Electronic Arts (EA Sports). Provided critical Technical Art and QA support across UI/UX systems, Frostbite engine pipelines, initial playable build performance, and console certification for PlayStation 5 and Xbox Series X/S.',
+      es: 'Crédito público verificado en MobyGames para el lanzamiento deportivo insignia EA Sports College Football 25. Co-desarrollado en DEVBOT para el publisher líder global Electronic Arts (EA Sports). Soporte crítico como Artista Técnico y QA en sistemas de UI/UX, pipelines en Frostbite Engine, rendimiento en builds jugables iniciales y certificación de consola para PlayStation 5 y Xbox Series X/S.',
     },
     highlights: {
       en: [
         'Publicly verified credits on MobyGames database for Isaac Gómez',
         'Engineered & validated initial playable build ensuring steady 60+ FPS performance',
         'Interactive UI/UX implementation in proprietary Frostbite Engine',
-        'Large-scale source control with Perforce (Helix Core) and Jenkins CI/CD',
+        'Large-scale source control with Perforce (Helix Core) and automated Jenkins CI/CD',
       ],
       es: [
-        'Crédito verificado públicamente en MobyGames para Isaac Gómez',
-        'Ingeniería y validación del primer build jugable sosteniendo 60+ FPS',
-        'Implementación de sistemas UI/UX interactivos en Frostbite Engine',
-        'Flujo con Perforce (Helix Core) y automatización CI/CD con Jenkins',
+        'Crédito verificado públicamente en la base de datos de MobyGames para Isaac Gómez',
+        'Ingeniería y validación del primer build jugable asegurando rendimiento sostenido a 60+ FPS',
+        'Implementación de sistemas de UI/UX interactiva en el motor propietario Frostbite',
+        'Control de versiones a gran escala con Perforce (Helix Core) y automatización CI/CD con Jenkins',
       ],
     },
-    techStack: ['Frostbite Engine', 'Perforce Helix Core', 'Jenkins CI', 'C++', 'UI/UX', 'PS5 / Xbox Series X'],
+    techStack: ['Frostbite Engine', 'Perforce Helix Core', 'Jenkins CI', 'C++', 'UI/UX', 'PS5', 'Xbox Series X/S'],
     externalUrl: 'https://www.mobygames.com/person/1727096/isaac-gomez/portfolio/',
     externalLabel: {
       en: 'View Verified MobyGames Credits',
-      es: 'Ver Créditos en MobyGames',
+      es: 'Ver Créditos Verificados en MobyGames',
     },
     mobyGamesUrl: 'https://www.mobygames.com/person/1727096/isaac-gomez/portfolio/',
     featured: true,
+  },
+  {
+    id: 'watercolor-sim',
+    title: {
+      en: 'Acuarela — Unreal Engine Stylized NPR Shader Study (Drive Archive)',
+      es: 'Acuarela — Estudio Estilizado NPR en Unreal Engine (Archivo Drive)',
+    },
+    subtitle: {
+      en: 'Real-Time Non-Photorealistic Rendering (NPR) & Custom HLSL Post-Process',
+      es: 'Renderizado No Fotorrealista (NPR) en Tiempo Real y Post-Proceso HLSL',
+    },
+    category: 'virtual-env',
+    categoryLabel: {
+      en: 'Shader R&D Archive',
+      es: 'I+D Shaders (Archivo)',
+    },
+    workClassification: 'personal-rnd',
+    year: '2022',
+    engine: 'Unreal Engine (PCD3D_SM5 · HLSL)',
+    mediaType: 'external',
+    mediaNote: {
+      en: 'Full uncompressed Unreal Engine shader capture archived in Google Drive portfolio folder.',
+      es: 'Captura original sin compresión del shader en Unreal Engine disponible en la carpeta Drive del portafolio.',
+    },
+    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
+    externalLabel: {
+      en: 'Open Acuarela in Drive Archive',
+      es: 'Ver Acuarela en Carpeta Drive',
+    },
+    description: {
+      en: 'Exploratory interactive 3D environment in Unreal Engine featuring custom stylized HLSL post-processing shaders mimicking traditional watercolor edge bleed and canvas grain at 60+ FPS.',
+      es: 'Entorno virtual 3D exploratorio en Unreal Engine con shaders de post-procesamiento HLSL personalizados que emulan acuarela tradicional, dispersión de pigmento y textura de papel a 60+ FPS.',
+    },
+    highlights: {
+      en: [
+        'Custom HLSL post-process material with Sobel edge detection & watercolor pigment bleed',
+        'Real-time dynamic lighting & atmospheric depth cues at 60+ FPS',
+      ],
+      es: [
+        'Material de post-proceso HLSL con detección de bordes Sobel y dispersión de pigmentos',
+        'Iluminación dinámica y profundidad atmosférica en tiempo real a 60+ FPS',
+      ],
+    },
+    techStack: ['Unreal Engine', 'HLSL / Shaders', 'Post-Process Materials', 'NPR Rendering'],
   },
   {
     id: 'scores-sports-sim',
     title: {
-      en: 'Sports Broadcast & Real-Time Scoreboard HUD System',
-      es: 'Transmisión Deportiva y Marcador HUD en Tiempo Real',
+      en: 'EA Sports College Football 25 — Broadcast & Scoreboard UI Pipeline',
+      es: 'EA Sports College Football 25 — Pipeline de Scoreboard y Broadcast UI',
     },
     subtitle: {
-      en: 'Dynasty Hub Scores & Schedules UI, Conference Standings & Frostbite ActionScript',
-      es: 'UI de Dynasty Hub Scores & Schedules, Tablas de Conferencia y Frostbite ActionScript',
+      en: 'ActionScript, C++ & Frostbite Engine Broadcast Scorebug Architecture',
+      es: 'Arquitectura de Scorebug Televisivo en ActionScript, C++ y Frostbite Engine',
     },
     category: 'aaa-games',
     categoryLabel: {
-      en: 'AAA Dynasty UI / HUD',
-      es: 'UI / HUD Dynasty AAA',
+      en: 'AAA Games & Co-Dev',
+      es: 'Videojuegos AAA & Co-Desarrollo',
     },
-    theme: 'gold',
     workClassification: 'aaa-studio',
     year: '2022 - 2024',
     engine: 'Frostbite Engine',
     mediaType: 'video',
-    mediaSrc: '/assets/aistudio/scores_96d7bf7d.mp4',
     youtubeId: '3Rkj6FlMcLU',
-    thumbnailSrc: '/portfolio_assets/thumbs/scores-thumb.jpg',
+    thumbnailSrc: 'https://img.youtube.com/vi/3Rkj6FlMcLU/maxresdefault.jpg',
     mediaNote: {
-      en: 'Direct internal engine recording (scores.mp4 • Dynasty Hub #3 Ohio State Buckeyes): Live ActionScript + C++ screens for Team Schedule, Scores & Schedules, and North/South Conference Standings on Frostbite Direct3D 12, paired with official broadcast trailer.',
-      es: 'Grabación directa en motor (scores.mp4 • Dynasty Hub #3 Ohio State Buckeyes): Pantallas en ActionScript + C++ para Team Schedule, Scores & Schedules y Conference Standings sobre Frostbite Direct3D 12, más el tráiler oficial.',
+      en: 'Official EA Sports broadcast footage (studio workstation UI captures are omitted to comply with strict EA / DEVBOT NDA rules). Verified MobyGames credits for Isaac Gómez.',
+      es: 'Transmisión oficial de EA Sports (no se publican capturas internas de estación por estrictos acuerdos NDA con EA / DEVBOT). Créditos verificados en MobyGames para Isaac Gómez.',
     },
     description: {
-      en: 'Dynasty Hub menu architecture, live Scores & Schedules explorer, Conference Standings spreadsheets (UcntlSpreadsheetModule), and broadcast UI engineered with ActionScript integrated with high-performance C++ runtime on Frostbite Engine for EA Sports College Football.',
-      es: 'Arquitectura de menús Dynasty Hub, explorador de Scores & Schedules, tablas de Conference Standings (UcntlSpreadsheetModule) y HUD deportivo desarrollados con ActionScript integrado a runtime C++ en Frostbite Engine para EA Sports College Football.',
+      en: 'Real-time sports broadcast scoreboard and HUD system engineered using ActionScript integrated with high-performance C++ runtime on Frostbite Engine for EA Sports College Football 25 pipelines. Features sub-frame responsive scorebug state machines, live clock synchronization, and broadcast visual transitions.',
+      es: 'Sistema de marcador y HUD de transmisión deportiva en tiempo real desarrollado en ActionScript integrado con C++ sobre Frostbite Engine para EA Sports College Football 25. Incluye máquinas de estados de scorebug cuadro a cuadro, sincronización de reloj en vivo y transiciones televisivas.',
     },
     highlights: {
       en: [
-        'Engineered in ActionScript integrated with C++ runtime & ScreenManager node hierarchies on Frostbite',
-        'Interactive Scores & Schedules feed, Bye Week schedule grids & Conference Standings tables',
-        'Live Direct3D 12 CPU/SIM/GPU UI performance budget profiling verified inside engine',
-        'Certified for EA Sports AAA presentation pipelines on PS5 and Xbox Series X/S',
+        'Engineered in ActionScript integrated with C++ runtime on Frostbite Engine architecture',
+        'Sub-frame responsive scorebug state machine handling quarters, points, and play clocks',
+        'Broadcast-grade typography, dynamic score tracking, and team branding theming',
+        'Engineered for EA Sports AAA game presentation pipelines and console certification',
       ],
       es: [
-        'Desarrollado en ActionScript integrado a runtime C++ y jerarquías ScreenManager en Frostbite',
-        'Módulos interactivos de Scores & Schedules, calendario por semana y Conference Standings',
-        'Perfilado en vivo de latencia UI (CPU/SIM/GPU) validado directamente sobre Direct3D 12',
-        'Certificado para pipelines AAA de presentación en consolas PS5 y Xbox Series X/S',
+        'Desarrollado en ActionScript integrado con runtime C++ sobre Frostbite Engine',
+        'Máquina de estados de scorebug con respuesta instantánea para cuartos, puntos y reloj de jugada',
+        'Tipografía con estándares televisivos, control dinámico de marcador y paletas de equipo',
+        'Diseñado para pipelines AAA de EA Sports y certificación en consolas',
       ],
     },
-    techStack: ['ActionScript', 'C++', 'Frostbite Engine', 'Dynasty Hub UI', 'Direct3D 12'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/thumbs/scores-thumb.jpg',
-        caption: {
-          en: 'Direct Capture (scores.mp4) — Dynasty Hub Scores & Schedules ActionScript ScreenManager',
-          es: 'Captura Directa (scores.mp4) — Dynasty Hub Scores & Schedules en ActionScript ScreenManager',
-        },
-      },
-      {
-        src: 'https://img.youtube.com/vi/3Rkj6FlMcLU/hqdefault.jpg',
-        caption: {
-          en: 'Official Broadcast Scorebug & Gameplay Presentation (YouTube)',
-          es: 'Presentación Oficial Broadcast y Gameplay (YouTube)',
-        },
-      },
-    ],
+    techStack: ['ActionScript', 'C++', 'Frostbite Engine', 'EA Sports UI/HUD', 'Perforce Helix Core', 'Broadcast Graphics'],
     externalUrl: 'https://www.mobygames.com/person/1727096/isaac-gomez/portfolio/',
     externalLabel: {
       en: 'View Verified MobyGames Credits',
-      es: 'Ver Créditos en MobyGames',
+      es: 'Ver Créditos Verificados en MobyGames',
     },
     mobyGamesUrl: 'https://www.mobygames.com/person/1727096/isaac-gomez/portfolio/',
     featured: true,
   },
   {
-    id: 'rwgen-gameplay-telemetry',
+    id: 'goblins-castle',
     title: {
-      en: 'College Football - Frostbite D3D12 Telemetry & Gameplay Profiling',
-      es: 'College Football - Telemetría Frostbite D3D12 y Perfilado In-Game',
+      en: 'Goblins Castle — Dark Fantasy Action-RPG (Unreal Engine)',
+      es: 'Goblins Castle — RPG de Acción Dark Fantasy (Unreal Engine)',
     },
     subtitle: {
-      en: 'Real-Time CPU/SIM/GPU Frame Graphs, Playbooks & Safety Detection (rwgen)',
-      es: 'Gráficas CPU/SIM/GPU en Vivo, Rutas de Jugada y Validación de Reglas (rwgen)',
+      en: 'Dimpz Games Original Prototype · Torchlit Dungeon Corridors, Sword Combat, HUD & EXP Progression',
+      es: 'Prototipo Original Dimpz Games · Mazmorras con Antorchas, Combate con Espada, HUD y Progresión EXP',
     },
-    category: 'aaa-games',
+    category: 'virtual-env',
     categoryLabel: {
-      en: 'AAA Telemetry & QA',
-      es: 'Telemetría AAA & QA',
+      en: 'Dimpz Games Prototype',
+      es: 'Prototipo Dimpz Games',
     },
-    theme: 'gold',
-    workClassification: 'aaa-studio',
+    workClassification: 'personal-rnd',
     year: '2022',
-    engine: 'Frostbite Engine (Direct3D 12)',
+    engine: 'Unreal Engine (64-bit PCD3D_SM5)',
     mediaType: 'video',
-    mediaSrc: '/assets/aistudio/orl1-rwgen-a115_2022-08-15_14-24-34_Trim_02d311bd.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/orl1-rwgen-thumb.jpg',
+    mediaSrc: '/portfolio_assets/goblins-castle-topdown-prototype.mp4',
     mediaNote: {
-      en: 'Direct internal engine capture (orl1-rwgen-a115 2022-08-15): Direct3D 12 frame profiling (CPU/SIM/GPU), asset streaming counters, receiver route markers, and end-zone safety detection.',
-      es: 'Captura directa en motor (orl1-rwgen-a115 2022-08-15): Perfilado de cuadros en Direct3D 12 (CPU/SIM/GPU), contadores de streaming, marcadores de ruta y validación de safety en zona de anotación.',
+      en: 'Restored original Unreal Engine gameplay capture (Goblins_Castle 64-bit PCD3D_SM5, 1m 28s): Third-person Action-RPG inside torchlit stone dungeon halls showcasing sword-wielding combat, Health & Mana HUD bars, live EXP leveling ("Exp to level 3 / 4"), and objective tracking ("Kill them all enemies").',
+      es: 'Captura original restaurada en Unreal Engine (Goblins_Castle 64-bit PCD3D_SM5, 1m 28s): Gameplay RPG de acción en tercera persona dentro de corredores de piedra iluminados con antorchas, combate con espada, barras HUD de Salud/Maná, subida de nivel por experiencia ("Exp to level 3 / 4") y objetivo de combate ("Kill them all enemies").',
     },
     description: {
-      en: 'Real-time technical QA and performance profiling capture inside the Frostbite Direct3D 12 sports simulation environment. Demonstrates live CPU/SIM/GPU frame-time telemetry graphs, asset streaming diagnostics, play route UI markers (Q/R/F/E), and end-zone tackle/safety rule verification.',
-      es: 'Captura técnica de QA y perfilado de rendimiento en vivo dentro del entorno Frostbite Direct3D 12. Muestra gráficas de latencia CPU/SIM/GPU en tiempo real, diagnóstico de carga de assets, marcadores tácticos de rutas y validación de reglas de safety en zona de anotación.',
+      en: 'Third-person dark medieval Action-RPG developed under Dimpz Games in Unreal Engine (64-bit PCD3D_SM5). Set inside atmospheric torchlit stone dungeon corridors, it implements real-time melee sword combat, dynamic HP & Mana HUD gauges, real-time experience & level progression ("Exp to level 3 → 4"), enemy wave encounter objectives ("Kill them all enemies"), and volumetric fire VFX lighting.',
+      es: 'Videojuego RPG de acción dark medieval en tercera persona desarrollado bajo Dimpz Games en Unreal Engine (64-bit PCD3D_SM5). Ambientado en corredores de mazmorra con iluminación dinámica de antorchas, implementa combate cuerpo a cuerpo con espada, medidores HUD de Salud y Maná, progresión de experiencia en vivo ("Exp to level 3 → 4"), objetivo de eliminación de oleadas ("Kill them all enemies") e iluminación atmosférica en tiempo real.',
     },
     highlights: {
       en: [
-        'Live Direct3D 12 CPU, SIM & GPU millisecond budget monitoring under full stadium loads',
-        'Streaming pool telemetry & gameplay entity event logging during active scrimmage plays',
-        'Scorebug state transitions (Safety +2 PTS, PUNT indicator) synchronized with on-field physics',
+        'Third-Person Melee Action-RPG: Responsive sword combat animations, enemy tracking, and dungeon hall traversal',
+        'RPG HUD & Progression Loop: Real-time Health & Mana bars, live XP threshold counters, and objective state tracking ("Kill them all enemies")',
+        'Atmospheric Torchlit Castle Lighting: Warm firelight contrasting against damp blue stone dungeon masonry in PCD3D_SM5',
       ],
       es: [
-        'Monitoreo en tiempo real de presupuestos CPU, SIM y GPU en Direct3D 12 con estadio completo',
-        'Telemetría de streaming de recursos y registro de eventos de entidades en tiempo de jugada',
-        'Validación de marcador en vivo (Safety +2 PTS, PUNT) sincronizado con físicas de tacleo',
+        'RPG de Acción en Tercera Persona: Combate cuerpo a cuerpo con espada, locomoción fluida y recorrido de mazmorra',
+        'HUD de Combate y Progresión RPG: Barras en tiempo real de Salud y Maná, contadores de EXP y objetivos dinámicos ("Kill them all enemies")',
+        'Iluminación Atmosférica de Castillo: Contraste entre luz cálida de antorchas y piedra azulada en PCD3D_SM5',
       ],
     },
-    techStack: ['Frostbite Engine', 'Direct3D 12', 'CPU/GPU Profiling', 'Telemetry HUD', 'AAA Sports QA'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/thumbs/orl1-rwgen-thumb.jpg',
-        caption: {
-          en: 'Direct3D 12 Telemetry Overlay — End-zone safety tackle & CPU/SIM/GPU frame-time histograms',
-          es: 'Overlay de Telemetría Direct3D 12 — Tacleo safety en zona de anotación e histogramas CPU/SIM/GPU',
-        },
-      },
-    ],
-    mobyGamesUrl: 'https://www.mobygames.com/person/1727096/isaac-gomez/portfolio/',
-    externalUrl: 'https://www.mobygames.com/person/1727096/isaac-gomez/portfolio/',
+    techStack: ['Unreal Engine', 'Third-Person Action-RPG', 'HUD & EXP System', 'Melee Combat', 'PCD3D_SM5 Lighting', 'Blueprints'],
+    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
     externalLabel: {
-      en: 'View Verified MobyGames Credits',
-      es: 'Ver Créditos en MobyGames',
+      en: 'View in Drive Portfolio Folder',
+      es: 'Ver en Carpeta Drive de Portafolio',
     },
     featured: true,
+  },
+  {
+    id: 'vdb-vistas-del-bosque',
+    title: {
+      en: 'VDB — Vistas Del Bosque (Zapopan 3D Architectural Simulation)',
+      es: 'VDB — Vistas Del Bosque (Simulación Arquitectónica 3D en Zapopan)',
+    },
+    subtitle: {
+      en: 'Real-Time Tower, Zapopan Avenues & Plazas, Day/Night Solar Cycle, Weather & Live SQL Availability',
+      es: 'Torre Departamental, Vialidades y Plazas de Zapopan, Ciclo Día/Noche, Clima y Disponibilidad SQL',
+    },
+    category: 'simulation',
+    categoryLabel: {
+      en: '3D Simulation & ArchViz',
+      es: 'Simulación 3D & ArchViz',
+    },
+    workClassification: 'personal-rnd',
+    year: '2021 - 2022',
+    engine: 'Unreal Engine 4 (Final Zapopan Release)',
+    mediaType: 'video',
+    mediaSrc: '/portfolio_assets/vistas-del-bosque-vdb-showroom.mp4',
+    mediaNote: {
+      en: 'Restored final Unreal Engine capture of VDB (Vistas Del Bosque, Zapopan): Photorealistic tower & surrounding city context showing exact Zapopan avenues (Av. Patria, Av. Universidad, Av. Acueducto, Av. Paseo Royal Country, Periférico Norte), landmarks (Andares, The Landmark, Palacio de Hierro, Bosque Los Colomos, Hospital Puerta de Hierro, UAG), ALREDEDORES POI panels, Day-to-Night solar slider with glowing traffic trails, plus Raining / Sunny or Cleared weather controls in the delivered final build.',
+      es: 'Captura final restaurada en Unreal Engine de VDB (Vistas Del Bosque, Zapopan): Simulación fotorrealista de la torre y entorno urbano exacto con avenidas (Av. Patria, Av. Universidad, Av. Acueducto, Av. Paseo Royal Country, Periférico Norte), hitos (Andares, The Landmark, Palacio de Hierro, Bosque Los Colomos, Hospital Puerta de Hierro, UAG), paneles ALREDEDORES, ciclo solar Día/Noche con estelas viales y control de clima (Raining / Sunny or Cleared) en la entrega final.',
+    },
+    description: {
+      en: 'Exact real-time 3D architectural and urban context simulation for the Vistas Del Bosque apartment tower in Zapopan, Jalisco. Faithfully models the tower alongside surrounding plazas, streets, landscaping, and major roadways (Av. Patria, Av. Universidad, Av. Acueducto, Paseo Royal Country, Av. Juan Palomar y Arias, Periférico Norte) and 3D landmarks (Andares, The Landmark, Palacio de Hierro, Bosque Los Colomos, Hospital Puerta de Hierro, UAG). Features Day & Night solar cycle control, categorized POI panels (Educación, Compras, Salud, Servicios, Vialidad), live SQL unit availability (65–210 m², Tipo A–PG), and Weather switching (Raining / Sunny or Cleared) in the final release.',
+      es: 'Simulación arquitectónica y urbana 3D exacta para la torre departamental Vistas Del Bosque en Zapopan, Jalisco. Modela fielmente la torre y su entorno de plazas, calles, paisajismo y vialidades principales (Av. Patria, Av. Universidad, Av. Acueducto, Av. Paseo Royal Country, Av. Juan Palomar y Arias, Periférico Norte) además de hitos como Andares, The Landmark, Palacio de Hierro, Bosque Los Colomos, Hospital Puerta de Hierro y UAG. Incluye ciclo solar Día/Noche con cielo estrellado y estelas viales, paneles POI (Educación, Compras, Salud, Servicios, Vialidad), filtros de disponibilidad (65–210 m², Tipo A–PG) y control de clima (Raining / Sunny or Cleared) en la entrega final.',
+    },
+    highlights: {
+      en: [
+        'Exact Zapopan Surroundings & Roadways: Full-scale Av. Patria, Av. Universidad, Av. Acueducto, Paseo Royal Country, Periférico Norte, Bosque Los Colomos, Andares, The Landmark & Palacio de Hierro',
+        'Day & Night Solar Cycle + Final Weather Control: Interactive time-of-day slider with compass (N/NE/SW/W) transitioning from golden sunset to starry night with glowing avenue light trails, plus Raining / Sunny or Cleared weather switching',
+        'Categorized Surrounding POIs & Inventory UI: Alrededores panels (Educación, Compras, Salud, Servicios, Vialidad) and Disponibilidad SQL filtering (65–210 m², Tipo A–PG, Disponible/Vendido/Apartado)',
+        'Complete Interactive Navigation: Seamless switching across Master Plan, Amenidades, Disponibilidad, Alrededores, and Galería',
+      ],
+      es: [
+        'Entorno y Vialidades Exactas de Zapopan: Modelado a escala de Av. Patria, Av. Universidad, Av. Acueducto, Av. Paseo Royal Country, Periférico Norte, Bosque Los Colomos, Andares, The Landmark y Palacio de Hierro',
+        'Ciclo Día/Noche y Clima en Versión Final: Slider solar con brújula que transiciona del atardecer a la noche estrellada con estelas de tráfico en avenidas, y selector climático (Raining / Sunny or Cleared)',
+        'POIs de Alrededores y Disponibilidad SQL: Módulos de Educación, Compras, Salud, Servicios y Vialidad más filtros en tiempo real (65–210 m², Tipo A–PG, Disponible/Vendido/Apartado)',
+        'Suite de Navegación Completa: Conmutación fluida entre Master Plan, Amenidades, Disponibilidad, Alrededores y Galería',
+      ],
+    },
+    techStack: ['Unreal Engine 4', 'Zapopan 3D Urban Sim', 'Day/Night & Weather', 'SQL Inventory UI', 'Interactive ArchViz'],
+    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
+    externalLabel: {
+      en: 'View in Drive Portfolio Folder',
+      es: 'Ver en Carpeta Drive de Portafolio',
+    },
+    featured: true,
+  },
+  {
+    id: 'bethesda-ai-bootcamp',
+    title: {
+      en: 'Bethesda Game AI Bootcamp — Autonomous Agent & Spatial Grid Prototype',
+      es: 'Bethesda Game AI Bootcamp — Prototipo de Agentes Autónomos y Grilla IA',
+    },
+    subtitle: {
+      en: 'NetMode Standalone 64-bit Windows AI Navigation & Obstacle Avoidance Capture',
+      es: 'Captura Standalone 64 bits de Navegación IA y Evasión de Obstáculos',
+    },
+    category: 'virtual-env',
+    categoryLabel: {
+      en: 'Game AI & Bootcamp R&D',
+      es: 'IA de Videojuegos & Bootcamp',
+    },
+    workClassification: 'personal-rnd',
+    year: '2021',
+    engine: 'Unreal Engine (Standalone 64-bit)',
+    mediaType: 'video',
+    mediaSrc: '/portfolio_assets/bethesda-ai-bootcamp-preview.mp4',
+    mediaNote: {
+      en: 'Recovered Standalone Unreal Engine screen capture (BethesdaTest Preview [NetMode: Standalone] 64-bit Windows): Autonomous white agent traversing a modular 3D test chamber while navigating around dynamic red obstacle volumes during Isaac’s 2021 Bethesda Game AI Bootcamp internship.',
+      es: 'Captura Standalone recuperada de Unreal Engine (BethesdaTest Preview [NetMode: Standalone] Windows 64 bits): Agente autónomo recorriendo una cámara modular de pruebas evitando obstáculos dinámicos rojos, desarrollado durante el Bootcamp Internship de IA con Bethesda en 2021.',
+    },
+    description: {
+      en: 'Practical AI behavior and spatial pathfinding sandbox built during the 2021 Bethesda Game AI Bootcamp internship (Apr–Aug 2021). Packages as a 64-bit Windows Standalone build testing autonomous agent navigation, real-time red obstacle avoidance, and bounded grid steering inside Unreal Engine.',
+      es: 'Laboratorio práctico de IA y pathfinding espacial creado durante el Bootcamp Internship de IA de Bethesda (abr–ago 2021). Empaquetado como ejecutable Standalone de 64 bits en Unreal Engine para probar navegación autónoma, evasión de obstáculos rojos en tiempo real y desplazamiento sobre grilla.',
+    },
+    highlights: {
+      en: [
+        'Bethesda Game AI Internship (2021): Applied Behavior Trees, dynamic pathfinding, and agent state logic in Unreal Engine',
+        'Standalone 64-bit Execution: Real-time evaluation of agent steering around crimson dynamic obstacle volumes',
+        'Clean Telemetry Testbed: High-contrast tiled spatial grid calibrated to inspect NPC acceleration and turn radii',
+      ],
+      es: [
+        'Internship de IA con Bethesda (2021): Implementación de Behavior Trees, pathfinding y lógica de agentes en Unreal Engine',
+        'Ejecución Standalone 64 bits: Validación en tiempo real de navegación autónoma alrededor de obstáculos dinámicos',
+        'Cámara de Pruebas Espacial: Grilla modular de alto contraste para verificar aceleración, giros y colisiones de NPCs',
+      ],
+    },
+    techStack: ['Unreal Engine', 'Game AI Bootcamp', 'Behavior Trees', 'Pathfinding & Steering', 'Standalone 64-bit'],
+    featured: true,
+  },
+  {
+    id: 'class-sim',
+    title: {
+      en: 'ClassSim — Interactive 3D Educational Classroom Simulation',
+      es: 'ClassSim — Simulación Educativa 3D Interactiva de Aulas',
+    },
+    subtitle: {
+      en: 'NetMode Standalone 64-bit Windows: In-World Video Board & Holographic 3D Biology Models',
+      es: 'Build Standalone 64 bits: Pizarrón con Video en Tiempo Real y Modelos 3D Holográficos',
+    },
+    category: 'virtual-env',
+    categoryLabel: {
+      en: 'Interactive Virtual Environments',
+      es: 'Entornos Virtuales Interactivos',
+    },
+    workClassification: 'personal-rnd',
+    year: '2020',
+    engine: 'Unreal Engine (Standalone NetMode)',
+    mediaType: 'video',
+    mediaSrc: '/portfolio_assets/class-sim-preview.mp4',
+    thumbnailSrc: '/portfolio_assets/class-sim-thumb.jpg',
+    mediaNote: {
+      en: 'Direct screen recording (ClassSim Preview [NetMode: Standalone] 64-bit Windows, 4m 06s): First-person virtual classroom with a live multimedia lesson streaming on the blackboard and floating translucent 3D biological cellular models suspended above desks.',
+      es: 'Grabación directa de pantalla (ClassSim Preview [NetMode: Standalone] Windows 64 bits, 4m 06s): Aula virtual en primera persona con proyección multimedia en vivo sobre el pizarrón y modelos biológicos celulares en 3D translúcido flotando sobre los pupitres.',
+    },
+    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
+    externalLabel: {
+      en: 'View Project in Drive Archive',
+      es: 'Ver Proyecto en Carpeta Drive',
+    },
+    description: {
+      en: 'Interactive 3D virtual classroom built in Unreal Engine (Standalone 64-bit Windows) designed for spatial educational walkthroughs, combining first-person navigation with a synchronized media player blackboard and floating translucent 3D holographic cellular biology models hovering above student desks.',
+      es: 'Aula virtual 3D interactiva desarrollada en Unreal Engine (Standalone 64 bits) para recorridos educativos espaciales, integrando navegación en primera persona con un pizarrón multimedia sincronizado y modelos holográficos translúcidos en 3D de biología celular suspendidos sobre los pupitres.',
+    },
+    highlights: {
+      en: [
+        'In-World Media Blackboard: Synchronized video lesson playback rendered directly onto the classroom chalkboard surface',
+        'Translucent 3D Holographic Exhibits: Floating cellular division & reproduction specimens positioned above individual desks',
+        'Standalone 64-bit Windows Build: Lightweight executable distribution for accessible remote/offline educational inspection',
+      ],
+      es: [
+        'Pizarrón Multimedia en Espacio 3D: Reproducción de videoclase sincronizada directamente sobre la superficie del pizarrón',
+        'Modelos Holográficos Translúcidos en 3D: Especímenes flotantes de división celular y reproducción sobre los pupitres',
+        'Build Standalone 64 bits: Empaquetado ejecutable ligero para exploración educativa offline y accesible',
+      ],
+    },
+    techStack: ['Unreal Engine', 'Media Texture Blackboard', '3D Holographic UI', 'Educational Simulation', 'Standalone Build'],
+  },
+  {
+    id: 'unreal-editor-multiplayer',
+    title: {
+      en: 'Unreal Engine Dedicated Server FPS Multiplayer & Fire VFX Preview',
+      es: 'Servidor Dedicado Multijugador FPS & VFX de Fuego en Unreal Engine',
+    },
+    subtitle: {
+      en: '64-bit Server NetMode: Replicated Projectiles, Rigid-Body Physics & Impact Fire Particles',
+      es: 'Vista Preliminar Server 64-bit: Proyectiles Replicados, Físicas de Cubos y Partículas de Fuego',
+    },
+    category: 'virtual-env',
+    categoryLabel: {
+      en: 'Multiplayer & VFX R&D',
+      es: 'Multijugador & VFX',
+    },
+    workClassification: 'personal-rnd',
+    year: '2020',
+    engine: 'Unreal Engine (Server 64-bit PCD3D_SM5)',
+    mediaType: 'video',
+    mediaSrc: '/portfolio_assets/ue-multiplayer-fps-fire-vfx.mp4',
+    mediaNote: {
+      en: 'Direct screen capture (MyProject3 Vista preliminar del juego Server 64-bit/PCD3D_SM5): First-person multiplayer arena running on dedicated Server NetMode testing replicated projectile impulses against dynamic cubes and real-time fire/smoke explosion particle effects.',
+      es: 'Grabación directa (MyProject3 Vista preliminar del juego Server 64-bit/PCD3D_SM5): Arena First-Person ejecutándose en modo Server dedicado para validar proyectiles replicados, físicas dinámicas de bloques y detonaciones con partículas de fuego y humo en tiempo real.',
+    },
+    description: {
+      en: 'Dedicated server multiplayer testbed (MyProject3 Server Preview, 64-bit PCD3D_SM5) verifying client-to-server projectile replication, authoritative cube impulse physics, remote peer synchronization, and real-time fire/explosion particle bursts on impact inside Unreal Engine.',
+      es: 'Entorno de pruebas multijugador con servidor dedicado en Unreal Engine (MyProject3 Server Preview, 64-bit PCD3D_SM5) validando replicación cliente-servidor de proyectiles, físicas autoritativas de bloques rígidos, sincronización de jugadores y sistemas de partículas de fuego en impactos.',
+    },
+    highlights: {
+      en: [
+        'Dedicated Server NetMode: Server-authoritative projectile spawning, impulse propagation, and actor replication',
+        'Real-Time Fire & Smoke VFX: Layered volumetric flame and ash emitters triggered by ballistic impacts',
+        'Peer Synchronization: Simultaneous networked character movement and multi-client state validation',
+      ],
+      es: [
+        'Modo Server Dedicado: Generación autoritativa de proyectiles, propagación de impulsos y replicación de actores',
+        'VFX de Fuego y Humo en Tiempo Real: Emisores volumétricos de flama y humo disparados al impacto',
+        'Sincronización de Pares: Movimiento de personaje en red y validación multi-cliente simultánea',
+      ],
+    },
+    techStack: ['Unreal Engine', 'Multiplayer Server', 'Replication / RPCs', 'Fire & Smoke VFX', 'Rigid-Body Physics'],
   },
   {
     id: 'industrial-digital-twins',
@@ -650,15 +699,14 @@ export const PORTFOLIO_PROJECTS: ProjectItem[] = [
       es: 'Gemelos Digitales de Manufactura Industrial (Flex)',
     },
     subtitle: {
-      en: 'Assembly Line Telemetry, Campus Twin & VR Training (Guad North)',
-      es: 'Telemetría de Líneas, Campus 3D Guadalajara Norte y Capacitación VR',
+      en: 'Assembly Line Simulation & VR Training for Fortune 500 Enterprises',
+      es: 'Simulación de Líneas de Ensamble y Capacitación VR para Clientes Fortune 500',
     },
     category: 'simulation',
     categoryLabel: {
-      en: 'Industrial Digital Twin',
-      es: 'Gemelo Digital Industrial',
+      en: '3D Simulation & VFX',
+      es: 'Simulación 3D & Gemelos Digitales',
     },
-    theme: 'emerald',
     workClassification: 'enterprise-client',
     year: '2024 - 2026',
     engine: 'Unreal Engine 5 & FlexSim',
@@ -666,161 +714,59 @@ export const PORTFOLIO_PROJECTS: ProjectItem[] = [
     mediaSrc: '/portfolio_assets/digital-twin-campus-standalone.mp4',
     thumbnailSrc: '/portfolio_assets/digital-twin-campus-thumb.jpg',
     mediaNote: {
-      en: 'Standalone 64-bit D3D Shader Model 6 build capture at Flex: Guadalajara North campus navigation, Building B29 monitoring, SMT line telemetry, and power dashboards.',
-      es: 'Captura del build Standalone de 64 bits (D3D Shader Model 6) en Flex: Navegación del campus Guadalajara Norte, monitoreo edificio B29, telemetría de líneas y consumo eléctrico.',
+      en: "Enterprise digital twin screen capture from Isaac's 64-bit D3D Shader Model 6 Standalone build at Flex: Real-time Guadalajara North campus navigation, building B29 monitoring, machine line telemetry, failure list triage, and live power consumption dashboards.",
+      es: 'Grabación de pantalla del gemelo digital corporativo desde el build Standalone de 64 bits (D3D Shader Model 6) de Isaac en Flex: Navegación del campus Guadalajara Norte, monitoreo del edificio B29, telemetría de líneas de producción, lista de fallas y dashboards de consumo energético en tiempo real.',
     },
     description: {
-      en: 'High-precision real-time 3D Digital Twin of industrial manufacturing facilities engineered with Unreal Engine 5, D3D Shader Model 6, and Arch FlexSim. Features interactive campus navigation, machine utilization dashboards (SIPLACE, AOI Zenith, Vitrox, Heller Reflow), and live energy telemetry.',
-      es: 'Gemelo Digital 3D en tiempo real para instalaciones de manufactura industrial construido con Unreal Engine 5, D3D Shader Model 6 y Arch FlexSim. Incluye navegación de campus, tableros de maquinaria SMT, alertas de fallas y monitoreo energético para Fortune 500.',
+      en: 'High-precision real-time 3D Digital Twin of industrial manufacturing facilities engineered with Unreal Engine 5, D3D Shader Model 6, and Arch FlexSim. Features interactive campus navigation (Guadalajara North campus), building-level telemetry (B29), real-time machine utilization dashboards, line failure alerts (AOI Zenith, Vitrox, Heller Reflow Oven), throughput tracking, yield metrics, and power consumption monitoring for Fortune 500 enterprise operations.',
+      es: 'Gemelo Digital 3D en tiempo real de alta precisión para instalaciones de manufactura industrial desarrollado con Unreal Engine 5, D3D Shader Model 6 y Arch FlexSim. Incluye navegación interactiva de campus (Campus Guadalajara Norte), telemetría a nivel de edificio (B29), tableros de utilización de maquinaria en tiempo real, alertas y triage de fallas (AOI Zenith, Vitrox, Horno de Reflujo Heller), seguimiento de rendimiento de producción (Yield, Throughput) y monitoreo de consumo eléctrico para operaciones corporativas Fortune 500.',
     },
     highlights: {
       en: [
-        'Standalone 64-bit D3D Shader Model 6 executable running interactive campus flythrough',
-        'Live IoT telematics: Temperature, Humidity, Energy, Water & Nitrogen tracking',
-        'Machine-level inspection (SIPLACE, AOI Zenith, Vitrox, Heller) with yield & failure triage',
-        'Multi-monitor engineering workstation telemetry center',
+        'Standalone 64-bit D3D Shader Model 6 executable build running interactive campus flythrough',
+        'Live IoT telematics integration: Temperature, Humidity, Energy, Water & Nitrogen consumption tracking',
+        'Machine-level inspection (SIPLACE, AOI Zenith, Vitrox, Heller Reflow Oven) with live yield & failure triage',
+        'Real-time power consumption gauge dashboard and workstation multi-monitor telemetry center setup',
+        'Automated bottleneck detection & predictive simulation of automated lines prior to physical deployment',
       ],
       es: [
-        'Build Standalone de 64 bits (D3D SM6) con recorrido interactivo por todo el campus industrial',
-        'Telemetría IoT en tiempo real: Temperatura, Humedad, Energía, Agua y Nitrógeno',
-        'Inspección por máquina (SIPLACE, AOI Zenith, Vitrox, Horno Heller) y triage de fallas',
-        'Centro de monitoreo multi-monitor con gráficas de rendimiento en tiempo real',
+        'Build ejecutable Standalone de 64 bits en D3D Shader Model 6 con navegación interactiva por todo el campus',
+        'Integración telemática de sensores IoT en vivo: temperatura, humedad, energía, agua y nitrógeno',
+        'Inspección detallada de maquinaria (SIPLACE, AOI Zenith, Vitrox, Horno Heller) con yield y reporte de fallas en vivo',
+        'Dashboard de consumo de energía con indicadores en tiempo real y estación de trabajo multi-monitor de telemetría',
+        'Detección predictiva de cuellos de botella y simulación de líneas automatizadas antes de su despliegue físico',
       ],
     },
-    techStack: ['Unreal Engine 5', 'Arch FlexSim', 'D3D SM6', 'Industrial IoT', 'Digital Twins', 'C++ / Blueprints'],
+    techStack: [
+      'Unreal Engine 5',
+      'Arch FlexSim',
+      'D3D Shader Model 6',
+      'Industrial IoT',
+      'Digital Twins',
+      'Real-Time Telemetry',
+      'C++ / Blueprints',
+      'VR Simulation',
+    ],
     galleryImages: [
-      {
-        src: '/portfolio_assets/digital-twin-campus-thumb.jpg',
-        caption: {
-          en: 'Guadalajara North Campus 3D overview with building markers (B-1, B-28, B-29) and orbital view controls.',
-          es: 'Vista aérea 3D del Campus Guadalajara Norte con marcadores de edificios (B-1, B-28, B-29) y control de vista.',
-        },
-      },
       {
         src: '/portfolio_assets/digital-twin-workstation-setup.jpg',
         caption: {
-          en: 'Engineering workstation setup: Building power consumption gauges, thermal heatmap, and live 3D production viewport.',
-          es: 'Estación de ingeniería: Medidores de consumo eléctrico, mapa térmico y viewport 3D de la línea en vivo.',
+          en: 'Engineering workstation setup: Real-time building power consumption meters, thermal heatmap, and live 3D production line viewport in Unreal Engine.',
+          es: 'Estación de trabajo de ingeniería: Medidores de consumo eléctrico en tiempo real, mapa de calor térmico y viewport 3D de la línea de producción en Unreal Engine.',
+        },
+      },
+      {
+        src: '/portfolio_assets/digital-twin-campus-thumb.jpg',
+        caption: {
+          en: 'Guadalajara North Campus 3D overview with building markers (B-1, B-28, B-29) and interactive view controls.',
+          es: 'Vista general 3D del Campus Guadalajara Norte con marcadores de edificios (B-1, B-28, B-29) y controles de navegación interactiva.',
         },
       },
     ],
     externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
     externalLabel: {
       en: 'View Portfolio Drive Folder',
-      es: 'Ver Carpeta de Portafolio',
-    },
-    featured: true,
-  },
-  {
-    id: 'acuarela-archviz',
-    title: {
-      en: 'Acuarela - Interactive 3D Master Plan & Availability Twin',
-      es: 'Acuarela - Gemelo Digital 3D Arquitectónico & Disponibilidad',
-    },
-    subtitle: {
-      en: 'Real-Time Tower Availability Filter, Amenities & Surroundings in Unreal',
-      es: 'Filtro Interactivo de Departamentos, Amenidades y Alrededores en Unreal Engine',
-    },
-    category: 'virtual-env',
-    categoryLabel: {
-      en: 'ArchViz Digital Twin 3D',
-      es: 'ArchViz & Gemelo Inmobiliario',
-    },
-    theme: 'architectural',
-    workClassification: 'personal-rnd',
-    year: '2022',
-    engine: 'Unreal Engine (PCD3D_SM5)',
-    mediaType: 'video',
-    mediaSrc: '/portfolio_assets/watercolor-development-viewport.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/acuarela-archviz-thumb.jpg',
-    mediaNote: {
-      en: 'Direct screen capture (Acuarela1 64-bit PCD3D_SM5): Interactive 3D residential tower with live Disponibilidad filters (m², typology A–PG, Disponible/Vendido), Master Plan, Amenidades & Alrededores.',
-      es: 'Grabación directa (Acuarela1 64-bit PCD3D_SM5): Maqueta digital 3D interactiva con filtros en vivo de Disponibilidad (superficie m², tipología A–PG, estatus), Master Plan, Amenidades y Alrededores.',
-    },
-    description: {
-      en: 'Interactive 3D architectural visualization and real estate availability explorer built in Unreal Engine. Features orbital camera controls, elevation floor highlighting, real-time filtering by square footage and unit typology (A, B, C, D, E, PG), Master Plan views, Amenities inspection, and Surroundings context.',
-      es: 'Visualización arquitectónica 3D interactiva y explorador de disponibilidad inmobiliaria desarrollado en Unreal Engine. Incluye cámara orbital suave, iluminación dinámica de pisos disponibles, filtros en tiempo real por superficie (65–210 m²) y tipología, vistas de Master Plan, Amenidades y Alrededores.',
-    },
-    highlights: {
-      en: [
-        'Dynamic 3D building unit highlighting synchronized with Surface & Typology filters',
-        'Five dedicated navigation modes: Master Plan, Amenidades, Disponibilidad, Alrededores, Galería',
-        'Compass bearing HUD, altitude slider, and smooth orbital camera damping at 60 FPS',
-      ],
-      es: [
-        'Iluminación dinámica de unidades 3D sincronizada con filtros de Superficie y Tipología',
-        'Cinco módulos de navegación: Master Plan, Amenidades, Disponibilidad, Alrededores y Galería',
-        'HUD con brújula de orientación, control vertical de altura y órbita suave a 60 FPS',
-      ],
-    },
-    techStack: ['Unreal Engine', 'ArchViz 3D', 'UMG Interactive UI', 'DirectX SM5', 'Blueprints / C++'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/thumbs/acuarela-archviz-thumb.jpg',
-        caption: {
-          en: 'Disponibilidad Mode — Live filtering by surface (m²), typology (A–PG), and illuminated 3D units.',
-          es: 'Modo Disponibilidad — Filtro en vivo por superficie (m²), tipología y departamentos iluminados en 3D.',
-        },
-      },
-    ],
-    featured: true,
-  },
-  {
-    id: 'class-sim',
-    title: {
-      en: 'ClassSim - Interactive Classroom Virtual Simulation',
-      es: 'ClassSim - Simulación Virtual Interactiva de Aulas',
-    },
-    subtitle: {
-      en: 'First-Person Educational Modules & Interactive 3D Lab Environment',
-      es: 'Módulos Educativos Interactivos y Entorno 3D en Primera Persona',
-    },
-    category: 'virtual-env',
-    categoryLabel: {
-      en: 'EdTech Virtual Environment',
-      es: 'Entorno Educativo 3D',
-    },
-    theme: 'indigo',
-    workClassification: 'personal-rnd',
-    year: '2020',
-    engine: 'Unreal Engine (Standalone NetMode)',
-    mediaType: 'video',
-    mediaSrc: '/portfolio_assets/class-sim-preview.mp4',
-    thumbnailSrc: '/portfolio_assets/class-sim-thumb.jpg',
-    mediaNote: {
-      en: 'Direct screen capture (ClassSim Preview NetMode Standalone): Interactive 3D biology classroom featuring holographic diagrams, blackboard video lessons, and spatial navigation.',
-      es: 'Grabación directa (ClassSim Preview NetMode Standalone): Aula virtual 3D interactiva con paneles holográficos de biología, pizarrón multimedia y navegación libre en primera persona.',
-    },
-    description: {
-      en: 'Interactive 3D simulation of a digital classroom and STEM learning laboratory designed for immersive spatial education. Features holographic 3D study stations (Reproducción Sexual / Asexual, Espermatozoide, Bipartición, Gemación), embedded chalkboard video playback, and lightweight standalone Windows delivery.',
-      es: 'Simulación 3D interactiva de aula digital y laboratorio educativo diseñada para enseñanza inmersiva. Integra estaciones holográficas de contenido STEM, reproducción de video en el pizarrón principal y empaquetado Standalone optimizado para Windows.',
-    },
-    highlights: {
-      en: [
-        'Holographic translucent info boards and interactive trigger stations inside the classroom',
-        'Synchronized media player embedded onto the main virtual chalkboard mesh',
-        'First-person walkthrough with natural indirect lighting and standalone Windows optimization',
-      ],
-      es: [
-        'Paneles holográficos translúcidos y estaciones de estudio interactivas dentro del salón',
-        'Reproductor multimedia sincronizado directamente sobre la malla del pizarrón virtual',
-        'Recorrido fluido en primera persona con iluminación global natural y build Standalone',
-      ],
-    },
-    techStack: ['Unreal Engine', 'EdTech 3D', 'Media Textures', 'UMG HUD', 'Standalone Build'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/class-sim-thumb.jpg',
-        caption: {
-          en: 'Holographic translucent study panels & 3D biological cellular models inside ClassSim.',
-          es: 'Paneles holográficos de estudio y modelos biológicos 3D dentro de ClassSim.',
-        },
-      },
-    ],
-    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
-    externalLabel: {
-      en: 'View Project in Drive Archive',
-      es: 'Ver Proyecto en Carpeta Drive',
+      es: 'Ver Carpeta de Portafolio en Drive',
     },
     featured: true,
   },
@@ -831,57 +777,69 @@ export const PORTFOLIO_PROJECTS: ProjectItem[] = [
       es: 'Orblite - Plataforma SaaS de Telemática y Gestión Vehicular',
     },
     subtitle: {
-      en: 'Full-Stack Fleet Monitoring, Wialon Telemetry & Smart Route Planner',
-      es: 'Monitoreo Satelital GPS, Telemetría Wialon y Planificador Inteligente de Rutas',
+      en: 'Full-Stack Fleet Monitoring, Sensor Telemetry & Internal ERP/CRM',
+      es: 'Monitoreo de Flotas Full-Stack, Telemetría de Sensores y ERP/CRM Interno',
     },
     category: 'simulation',
     categoryLabel: {
-      en: 'SaaS Platform & GIS',
-      es: 'Plataforma SaaS & GIS',
+      en: '3D Simulation & VFX',
+      es: 'Arquitectura de Software & Telemática',
     },
-    theme: 'cyber',
     workClassification: 'proprietary-platform',
-    year: '2026 - Present',
+    year: '2026',
     engine: 'React / TypeScript / Leaflet / Supabase',
     mediaType: 'image',
     mediaSrc: '/portfolio_assets/orblite-rastreo-rutas-2.png',
     thumbnailSrc: '/portfolio_assets/orblite-rastreo-dashboard-1.png',
     mediaNote: {
-      en: "Isaac's proprietary production platform (orb-lite.com): Live satellite GPS tracking across Mexico & US, 30 active units, 15 Wialon resources, Swarm APIs, and Smart Route Planner.",
-      es: 'Plataforma propietaria de Isaac en producción (orb-lite.com): Rastreo satelital GPS en vivo para México y EE. UU., 30 unidades activas, 15 recursos Wialon y Planificador Inteligente.',
+      en: "Completed proprietary project (orb-lite.com): Full-stack satellite GPS tracking system across Mexico & US, 30 active units, 15 Wialon resources, Swarm APIs integration, and Smart Route Planner (Planificador Inteligente) with street-level route optimization.",
+      es: 'Proyecto terminado de plataforma propietaria (orb-lite.com - sin restricciones de confidencialidad): Sistema de rastreo satelital GPS en tiempo real para México y EE. UU., 30 unidades satelitales activas, 15 recursos Wialon, integración Swarm APIs y Planificador Inteligente de rutas optimizadas por calles.',
     },
     description: {
-      en: 'Proprietary commercial SaaS telematics platform architected and operated by Isaac Gómez Estrada for real-time fleet GPS tracking, telemetry streaming, and automated street routing with Leaflet GIS, Swarm APIs, Wialon Lite protocols, and Supabase.',
-      es: 'Plataforma SaaS comercial de telemática diseñada y operada por Isaac Gómez Estrada para rastreo GPS de flotas en tiempo real y optimización de rutas. Integra mapas Leaflet GIS, Swarm APIs, protocolos Wialon Lite y base de datos Supabase.',
+      en: "Completed full-stack SaaS telematics platform designed and built by Isaac Gómez Estrada as a finished turnkey project for real-time fleet GPS tracking, telemetry streaming, and automated street routing. Features live multi-point Leaflet GIS maps, the Smart Route Planner (Planificador Inteligente) with multi-stop street routing optimization, geofences, unit telemetry inspection, and Wialon Lite protocol synchronization.",
+      es: 'Plataforma SaaS de telemática desarrollada y finalizada como proyecto terminado por Isaac Gómez Estrada para rastreo satelital GPS de flotas en tiempo real, transmisión de telemetría y ruteo automatizado. Incluye mapas interactivos Leaflet GIS, el Planificador Inteligente con optimización de rutas por calles punto a punto, geocercas, telemetría de unidades en vivo y sincronización con protocolos Wialon Lite.',
     },
     highlights: {
       en: [
-        'Proprietary full-stack production platform (orb-lite.com) with zero NDA restrictions',
-        'Interactive real-time GPS tracking with Leaflet GIS covering Mexico and USA',
-        'Smart Route Planner with multi-stop optimization and return-to-origin routing',
-        'Wialon Lite & Swarm API integration managing 30 satellite units across 15 client accounts',
+        'Completed full-stack proprietary project (orb-lite.com) — zero client NDA constraints',
+        'Interactive real-time GPS tracking dashboard with Leaflet GIS mapping covering Mexico and USA',
+        'Smart Route Planner (Planificador Inteligente) with address geocoding and return-to-origin optimization',
+        'Integration with Wialon Lite protocols and custom Swarm APIs for high-frequency telemetry data',
+        'Multi-client route resource management (15 client resources, 30 active satellite units)',
+        'Full-stack architecture with TypeScript, React, Tailwind CSS, and Supabase database backend',
       ],
       es: [
-        'Plataforma comercial propia en producción (orb-lite.com) sin restricciones de NDA',
-        'Dashboard GPS en tiempo real con Leaflet GIS para México y EE. UU.',
-        'Planificador Inteligente con geocodificación y optimización de rutas por calle',
-        'Integración Wialon Lite y Swarm APIs gestionando 30 unidades y 15 cuentas activas',
+        'Proyecto terminado de plataforma propia (orb-lite.com) — 100% de propiedad directa, sin restricciones de NDA',
+        'Dashboard interactivo de rastreo satelital GPS en tiempo real con mapeo Leaflet GIS para México y EE. UU.',
+        'Planificador Inteligente con geocodificación de direcciones y optimización de rutas con retorno a origen',
+        'Integración con protocolos Wialon Lite y Swarm APIs propietarias para telemetría de alta frecuencia',
+        'Gestión de recursos de rutas por cliente (15 recursos en Wialon, 30 unidades satelitales activas)',
+        'Arquitectura full-stack con TypeScript, React, Tailwind CSS y base de datos Supabase',
       ],
     },
-    techStack: ['TypeScript', 'React', 'Leaflet GIS', 'Swarm APIs', 'Wialon Protocols', 'Supabase SQL'],
+    techStack: [
+      'TypeScript',
+      'React',
+      'Leaflet GIS',
+      'Swarm APIs',
+      'Wialon Protocols',
+      'Tailwind CSS',
+      'Supabase SQL',
+      'Fleet Telematics',
+    ],
     galleryImages: [
       {
         src: '/portfolio_assets/orblite-rastreo-rutas-2.png',
         caption: {
-          en: 'Smart Route Planner (Planificador Inteligente) with street-level optimization and Leaflet GIS.',
-          es: 'Planificador Inteligente con optimización de rutas por calle y mapa Leaflet GIS.',
+          en: 'Production Interface: Planificador Inteligente (Smart Route Planner) with street-level optimization and Leaflet GIS mapping.',
+          es: 'Interfaz en Producción: Planificador Inteligente con optimización de rutas por calles y mapa Leaflet GIS.',
         },
       },
       {
         src: '/portfolio_assets/orblite-rastreo-dashboard-1.png',
         caption: {
-          en: 'Live Satellite Telemetry Dashboard: 30 units across Mexico & US with Wialon & Swarm sync.',
-          es: 'Panel de Telemetría Satelital en Vivo: 30 unidades activas con Wialon y Swarm APIs.',
+          en: 'Real-time Satellite Tracking Dashboard: 30 units across Mexico & US, Wialon Lite synchronization, and Swarm APIs.',
+          es: 'Panel de Rastreo Satelital en Tiempo Real: 30 unidades en México y EE. UU., sincronización Wialon Lite y Swarm APIs.',
         },
       },
     ],
@@ -893,383 +851,289 @@ export const PORTFOLIO_PROJECTS: ProjectItem[] = [
     featured: true,
   },
   {
-    id: 'unreal-editor-multiplayer',
+    id: 'the-last-pick-ai-video',
     title: {
-      en: 'Unreal Engine Multiplayer & Server Architecture Preview',
-      es: 'Arquitectura Multijugador y Servidor Dedicado en Unreal',
+      en: 'The Last Pick — NBA Playoffs, MLB & NFL Minicamps (AI Episode)',
+      es: 'The Last Pick — NBA Playoffs, MLB caliente y NFL minicamps',
     },
     subtitle: {
-      en: 'Client-Server Replication, Projectile Physics & Dedicated Server Mode',
-      es: 'Replicación Cliente-Servidor, Físicas de Proyectiles y Servidor Dedicado',
+      en: 'YouTube Channel @TheLastpick-t6r · 100% AI Video from Authored Scripts, Data & Picks',
+      es: 'Canal @TheLastpick-t6r · Video 100% con IA desde Guiones, Datos y Picks Propios',
     },
-    category: 'virtual-env',
+    category: 'art',
     categoryLabel: {
-      en: 'Netcode & Multiplayer R&D',
-      es: 'Netcode & Multijugador',
+      en: 'AI-First Video Production',
+      es: 'Producción Audiovisual AI-First',
     },
-    theme: 'sky',
     workClassification: 'personal-rnd',
-    year: '2020',
-    engine: 'Unreal Engine (Server 64-bit PCD3D_SM5)',
+    year: '2026',
+    engine: 'Gemini + Runway AI',
     mediaType: 'video',
-    mediaSrc: '/portfolio_assets/unreal-multiplayer-server-preview.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/unreal-multiplayer-thumb.jpg',
+    youtubeId: '4FY9chz2anI',
+    thumbnailSrc: 'https://img.youtube.com/vi/4FY9chz2anI/hqdefault.jpg',
     mediaNote: {
-      en: 'Screen capture from NetMode Dedicated Server test (MyProject3 64-bit PCD3D_SM5): Client-server replication, server-authoritative projectile impulses, and synchronization.',
-      es: 'Captura en modo Servidor Dedicado (MyProject3 64-bit PCD3D_SM5): Pruebas de replicación cliente-servidor, impulsos físicos autoritativos y sincronización en red.',
+      en: 'Channel @TheLastpick-t6r (created & directed by Isaac): Isaac authored the complete scripts, curated sports stats, and Power Picks; 100% of visual scenes & video synthesis were produced with Gemini and Runway.',
+      es: 'Canal @TheLastpick-t6r (creado y dirigido por Isaac): Isaac escribió los guiones, curó los datos y definió los Power Picks; 100% de la producción audiovisual fue generada con Gemini y Runway.',
     },
     description: {
-      en: 'Dedicated server multiplayer simulation testing real-time client-to-server replication, authoritative state verification, projectile physics impulse synchronization, and network debug tooling in Unreal Engine.',
-      es: 'Simulación multijugador con servidor dedicado validando replicación en tiempo real de cliente a servidor, verificación de estado autoritativo, físicas sincronizadas de proyectiles y herramientas de depuración de red en Unreal Engine.',
+      en: 'Full episode on Isaac’s AI-first sports media channel @TheLastpick-t6r covering NBA Playoffs (Wembanyama/Spurs, Thunder/Shai), Arsenal vs PSG, MLB (Yankees, Cubs, Dodgers), NFL minicamps, and weekly player parlays—directed solely from human-authored scripts and datasets into Gemini & Runway.',
+      es: 'Episodio del canal AI-First de Isaac (@TheLastpick-t6r) sobre NBA Playoffs (Wembanyama/Spurs, Thunder/Shai), Arsenal vs PSG, MLB (Yankees, Cubs, Dodgers), NFL minicamps y Power Picks de la semana, generado íntegramente con Gemini y Runway a partir de guiones y datos de autor.',
     },
     highlights: {
       en: [
-        'Server-authoritative physics and reliable RPC replication setup',
-        'Multi-client viewport testing with synchronized world transform updates',
-        'Clean modular Blueprint + C++ gameplay framework debugging',
+        'Script, Data & Picks Authorship: Directed narrative scripts, statistical breakdowns, and Power Picks featured in the episode',
+        '100% AI Audiovisual Pipeline: Synthesized scenes, motion visuals, and broadcast pacing using Gemini and Runway',
+        'Solo Channel Creation: Concept, sports data research, and automated YouTube publishing on @TheLastpick-t6r',
       ],
       es: [
-        'Configuración de físicas con autoridad de servidor y RPCs confiables',
-        'Pruebas multiventana con sincronización continua de transformaciones en red',
-        'Depuración modular del gameplay framework con Blueprints y C++',
+        'Autoría de Guiones, Datos y Picks: Redacción de guiones, análisis estadístico y selección de Power Picks del capítulo',
+        'Pipeline Audiovisual 100% con IA: Síntesis visual, movimiento, ritmo narrativo y edición generados con Gemini y Runway',
+        'Creación Autónoma del Canal: Concepto, curación deportiva y publicación continua en @TheLastpick-t6r',
       ],
     },
-    techStack: ['Unreal Engine', 'Multiplayer Netcode', 'Replication / RPCs', 'Dedicated Server'],
+    techStack: ['Gemini', 'Runway AI', 'AI-First Video', 'Script & Data Direction', 'YouTube Channel'],
+    externalUrl: 'https://www.youtube.com/watch?v=4FY9chz2anI',
+    externalLabel: {
+      en: 'Watch Episode on YouTube',
+      es: 'Ver Episodio en YouTube',
+    },
+    channelUrl: 'https://www.youtube.com/@TheLastpick-t6r',
+    channelLabel: {
+      en: 'Channel: @TheLastpick-t6r',
+      es: 'Canal: @TheLastpick-t6r',
+    },
+    featured: true,
   },
   {
-    id: 'unreal-editor-project4',
+    id: 'the-last-pick-mlb-parlay',
     title: {
-      en: 'Unreal Engine Scene Assembly & Top-Down Level Workflow',
-      es: 'Montaje de Escenarios y Flujo de Niveles en Unreal Editor',
+      en: 'The Last Pick — Weekly MLB Parlay (AI Video Production)',
+      es: 'Parlay MLB de la Semana | The Last Pick (Video IA)',
     },
     subtitle: {
-      en: 'Editor Viewport Profiling, Lighting Rebuild & AI NavMesh Architecture',
-      es: 'Perfilado en Viewport, Iluminación y Arquitectura de NavMesh en Editor',
+      en: 'YouTube Channel @TheLastpick-t6r · MLB Picks & Stats Directed via Gemini & Runway',
+      es: 'Canal @TheLastpick-t6r · Boleta MLB, Datos y Picks Producidos con Gemini y Runway',
     },
-    category: 'virtual-env',
+    category: 'art',
     categoryLabel: {
-      en: 'Unreal Editor Workflow',
-      es: 'Flujo de Trabajo en Editor',
+      en: 'AI-First Video Production',
+      es: 'Producción Audiovisual AI-First',
     },
-    theme: 'sky',
     workClassification: 'personal-rnd',
-    year: '2020',
-    engine: 'Unreal Editor (PCD3D_SM5)',
+    year: '2026',
+    engine: 'Gemini + Runway AI',
     mediaType: 'video',
-    mediaSrc: '/portfolio_assets/unreal-editor-workflow.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/unreal-editor-thumb.jpg',
+    youtubeId: 'APexCCnLgXk',
+    thumbnailSrc: 'https://img.youtube.com/vi/APexCCnLgXk/hqdefault.jpg',
     mediaNote: {
-      en: 'Direct screen recording inside Unreal Editor: TopDown character testing, NavMeshBoundsVolume navigation, lighting setup, and Outliner hierarchy organization.',
-      es: 'Grabación directa dentro de Unreal Editor: Pruebas de locomoción Top-Down, volumen NavMeshBoundsVolume, jerarquía en World Outliner y configuración de iluminación.',
+      en: 'Channel @TheLastpick-t6r: Isaac curated MLB batting metrics, lineups, and offensive picks (Aaron Judge, José Ramírez, Vladimir Guerrero Jr.) while Gemini and Runway generated the full video presentation.',
+      es: 'Canal @TheLastpick-t6r: Isaac curó las métricas ofensivas, alineaciones y picks MLB (Aaron Judge, José Ramírez, Vladimir Guerrero Jr.) mientras Gemini y Runway generaron toda la producción en video.',
     },
     description: {
-      en: 'In-editor level construction and profiling workflow session demonstrating modular geometry blocking, NavMesh pathfinding configuration, LightmassImportanceVolume setup, and real-time PIE (Play-In-Editor) iteration.',
-      es: 'Sesión de construcción de nivel y perfilado en vivo dentro de Unreal Editor mostrando bloqueo modular de geometría, configuración de rutas NavMesh, volúmenes de iluminación Lightmass e iteración Play-In-Editor.',
+      en: 'Focused MLB weekly slate breakdown on Isaac’s @TheLastpick-t6r YouTube channel built from structured contact/volume analytics and authored scripts rendered into motion visuals using Gemini and Runway.',
+      es: 'Cápsula semanal de parlay MLB en el canal @TheLastpick-t6r de Isaac, basada en análisis de volumen ofensivo, contacto y alineaciones traducidas a video completo con Gemini y Runway.',
     },
     highlights: {
       en: [
-        'Organized World Outliner hierarchy with Lighting, SkyLight, and Navigation volumes',
-        'NavMesh click-to-move controller validation and cursor decal feedback',
-        'Draw call and lightmap optimization workflows inside Unreal Editor',
+        'Data-Driven Sports Picks: Offensive production analysis for Aaron Judge, José Ramírez, and Vladimir Guerrero Jr.',
+        'End-to-End AI Synthesis: Script and stats turned into broadcast-ready visuals with Gemini and Runway',
+        'Part of @TheLastpick-t6r Sports Analytics AI Channel created by Isaac Gómez Estrada',
       ],
       es: [
-        'Jerarquía limpia en World Outliner con volúmenes de iluminación y navegación',
-        'Validación de controlador Top-Down con NavMesh y cursor decal interactivo',
-        'Optimización de draw calls y mapas de luz dentro del flujo nativo de Unreal',
+        'Picks Basados en Datos: Análisis ofensivo de Aaron Judge, José Ramírez y Vladimir Guerrero Jr. por volumen y contacto',
+        'Síntesis Audiovisual con IA: Transformación directa de guion y estadísticas a video final con Gemini y Runway',
+        'Parte del canal deportivo AI-First @TheLastpick-t6r creado íntegramente por Isaac Gómez Estrada',
       ],
     },
-    techStack: ['Unreal Editor', 'NavMesh AI', 'Lightmass', 'Top-Down Controller', 'Optimization'],
+    techStack: ['Gemini', 'Runway AI', 'MLB Data Curation', 'AI-First Workflows', 'YouTube Channel'],
+    externalUrl: 'https://www.youtube.com/watch?v=APexCCnLgXk',
+    externalLabel: {
+      en: 'Watch MLB Episode',
+      es: 'Ver Video MLB en YouTube',
+    },
+    channelUrl: 'https://www.youtube.com/@TheLastpick-t6r',
+    channelLabel: {
+      en: 'Channel: @TheLastpick-t6r',
+      es: 'Canal: @TheLastpick-t6r',
+    },
+    featured: true,
+  },
+  {
+    id: 'the-last-pick-ep01',
+    title: {
+      en: 'The Last Pick EP 01 — NBA, Liga MX, MLB, NFL & Parlays',
+      es: 'The Last Pick EP 01 — NBA, Liga MX, MLB, NFL y Parlays',
+    },
+    subtitle: {
+      en: 'YouTube Channel @TheLastpick-t6r · Series Premiere Produced 100% with AI',
+      es: 'Canal @TheLastpick-t6r · Episodio 01 Producido 100% con Gemini y Runway',
+    },
+    category: 'art',
+    categoryLabel: {
+      en: 'AI-First Video Production',
+      es: 'Producción Audiovisual AI-First',
+    },
+    workClassification: 'personal-rnd',
+    year: '2026',
+    engine: 'Gemini + Runway AI',
+    mediaType: 'video',
+    youtubeId: 'PWnzY4qSO7M',
+    thumbnailSrc: 'https://img.youtube.com/vi/PWnzY4qSO7M/hqdefault.jpg',
+    mediaNote: {
+      en: 'Inaugural episode (EP 01) of Isaac’s YouTube channel @TheLastpick-t6r, created by supplying custom scripts, multi-league sports data, and odds/picks directly into Gemini & Runway workflows.',
+      es: 'Episodio inaugural (EP 01) del canal @TheLastpick-t6r de Isaac, creado aportando guiones propios, datos multideporte y momios/picks directamente en flujos de Gemini y Runway.',
+    },
+    description: {
+      en: 'Debut episode of The Last Pick (@TheLastpick-t6r) covering NBA Playoffs, Liga MX Liguilla, Champions League, Concachampions, MLB, and NFL Draft alongside curated odds and daily parlays—all visual production generated with Gemini and Runway.',
+      es: 'Primer capítulo de The Last Pick (@TheLastpick-t6r) cubriendo NBA Playoffs, Liguilla Liga MX, Champions League, Concachampions, MLB y NFL Draft con momios y boleta del día, producido visualmente con Gemini y Runway.',
+    },
+    highlights: {
+      en: [
+        'Multi-League Script & Odds Direction: NBA, Liga MX, UEFA Champions League, Concachampions, MLB, and NFL Draft',
+        'AI-First Broadcast Pipeline: Automated scene generation and visual storytelling powered by Gemini and Runway',
+        'Channel Launch Milestone: Founded and published @TheLastpick-t6r as an AI-first personal creative showcase',
+      ],
+      es: [
+        'Dirección de Guion Multideporte: Cobertura de NBA, Liga MX, Champions League, Concachampions, MLB y NFL Draft',
+        'Pipeline Broadcast AI-First: Generación visual y narrativa completa impulsada por Gemini y Runway',
+        'Lanzamiento del Canal: Creación y publicación integral de @TheLastpick-t6r como proyecto personal AI-First',
+      ],
+    },
+    techStack: ['Gemini', 'Runway AI', 'Sports Analytics', 'AI-First Media', 'YouTube Channel'],
+    externalUrl: 'https://www.youtube.com/watch?v=PWnzY4qSO7M',
+    externalLabel: {
+      en: 'Watch EP 01 on YouTube',
+      es: 'Ver EP 01 en YouTube',
+    },
+    channelUrl: 'https://www.youtube.com/@TheLastpick-t6r',
+    channelLabel: {
+      en: 'Channel: @TheLastpick-t6r',
+      es: 'Canal: @TheLastpick-t6r',
+    },
+    featured: true,
   },
   {
     id: 'concept-artworks',
     title: {
-      en: 'Digital Concept Art & Environment Visual Development',
-      es: 'Arte Conceptual Digital y Desarrollo Visual de Entornos',
+      en: 'Dimpz VFX/GFX & Cinema 4D Visual Identity Artworks',
+      es: 'Arte Visual Dimpz VFX/GFX y Modelado en Cinema 4D',
     },
     subtitle: {
-      en: '3-Piece Gallery: Atmospheric Matte Painting, Cinema 4D & VFX Typography',
-      es: 'Galería de 3 Obras: Matte Painting Atmosférico, Cinema 4D y Composición VFX',
+      en: 'Brand Key Art, 3D Metallic Typography & Digital Composites (Photoshop + C4D)',
+      es: 'Arte Clave de Estudio, Tipografía 3D Metálica y Composición Digital (Photoshop + C4D)',
     },
     category: 'art',
     categoryLabel: {
       en: 'Concept Art & Visual Dev',
-      es: 'Arte Conceptual & Visual Dev',
+      es: 'Arte Conceptual & Diseño 3D',
     },
-    theme: 'magenta',
     workClassification: 'personal-rnd',
     year: '2018 - 2022',
-    engine: 'Photoshop / Cinema 4D / Matte Painting',
+    engine: 'Cinema 4D / Adobe Photoshop',
     mediaType: 'image',
     mediaSrc: '/portfolio_assets/concept-artwork-1.png',
     thumbnailSrc: '/portfolio_assets/concept-artwork-1.png',
     mediaNote: {
-      en: "Isaac's original visual development gallery (3 full artworks available below & inside the modal viewer).",
-      es: 'Galería original de desarrollo visual y composición digital de Isaac (3 obras completas explorables en la ficha y modal).',
+      en: 'Includes 3 original branding & visual design pieces from Isaac’s archive: Dimpz VFX/GFX Mountain Key Art, Synergy Editor 3D Cracked Stone/Ember Typography, and Dimpultionz Designs Photoshop + Cinema 4D showcase.',
+      es: 'Incluye 3 piezas originales de diseño visual del archivo de Isaac: Emblema de Montaña Dimpz VFX/GFX, Tipografía 3D Synergy Editor y Banner Dimpultionz Designs en Photoshop + Cinema 4D.',
     },
     description: {
-      en: 'Digital illustration, 3D typography rendering, and atmospheric matte painting artworks exploring mood, dramatic sky lighting, volumetric haze, and silhouette composition.',
-      es: 'Obras de ilustración digital, composición 3D y matte painting atmosférico explorando dramatismo lumínico, cielos tormentosos, neblina volumétrica y teoría del color.',
+      en: 'Collection of original studio branding key art, 3D extruded metallic/stone typography in Cinema 4D, and atmospheric digital compositing created in Adobe Photoshop.',
+      es: 'Colección de piezas originales de identidad visual de estudio, tipografía 3D extruida en Cinema 4D y composición digital atmosférica en Adobe Photoshop.',
     },
     highlights: {
       en: [
-        'Artwork #1: Mountain monolith VFX/GFX key art with dramatic cloudscape lighting',
-        'Artwork #2: Textured molten crackle 3D emblem & surface shader study',
-        'Artwork #3: High-contrast amber ember composition blending Photoshop & Cinema 4D',
+        'Dimpz VFX/GFX Brand Emblem framed over atmospheric alpine matte compositing',
+        '3D textured lettering and ember vein lighting sculpted with Cinema 4D and Photoshop',
+        'Foundational visual aesthetic that evolved into the Dimpz Games studio identity',
       ],
       es: [
-        'Obra #1: Key Art monolítico de montaña con iluminación dramática de nubes y partículas',
-        'Obra #2: Emblema 3D con textura magmática fracturada y estudio de reflejos metálicos',
-        'Obra #3: Composición de alto contraste con chispas e integración Photoshop + Cinema 4D',
+        'Emblema de estudio Dimpz VFX/GFX integrado sobre composición atmosférica de montaña',
+        'Tipografía 3D texturizada con iluminación de vetas incandescentes en Cinema 4D y Photoshop',
+        'Estética visual fundacional que dio origen a la marca actual de Dimpz Games',
       ],
     },
-    techStack: ['Photoshop', 'Cinema 4D', 'Concept Art', 'Matte Painting', 'Lighting Theory'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/concept-artwork-1.png',
-        caption: {
-          en: 'Artwork #1 — VFX / GFX Monolith Mountain Atmosphere Study',
-          es: 'Obra #1 — Estudio Atmosférico de Montaña Monolítica VFX / GFX',
-        },
-      },
-      {
-        src: '/portfolio_assets/concept-artwork-2.png',
-        caption: {
-          en: 'Artwork #2 — Molten Crackle Obsidian 3D Typography Benchmark',
-          es: 'Obra #2 — Tipografía 3D de Obsidiana y Fisuras Incandescentes',
-        },
-      },
-      {
-        src: '/portfolio_assets/concept-artwork-3.png',
-        caption: {
-          en: 'Artwork #3 — Amber Shatter Cinema 4D + Photoshop Composite',
-          es: 'Obra #3 — Composición Ámbar en Cinema 4D y Photoshop',
-        },
-      },
-    ],
+    techStack: ['Cinema 4D', 'Adobe Photoshop', 'Dimpz Brand Identity', 'Digital Compositing'],
   },
   {
-    id: 'goblins-castle',
+    id: 'gamejam-devbot-castle',
     title: {
-      en: 'Goblins Castle - Gothic Dungeon Action RPG',
-      es: 'Goblins Castle - RPG de Acción en Mazmorra Gótica',
+      en: 'DevBot Game Jam — Standalone Dungeon Boss Encounter',
+      es: 'DevBot Game Jam — Encuentro de Jefe en Mazmorra (Standalone)',
     },
     subtitle: {
-      en: '64-bit Development Dual-Blade Combat, VFX Slashes & XP Wave Progression',
-      es: 'Combate con Doble Katana, VFX de Impacto y Progresión XP en Mazmorra',
+      en: 'NetMode Standalone 64-bit Windows · Rapid Game Jam Action Prototype in Unreal Engine',
+      es: 'NetMode Standalone 64 bits · Prototipo Rápido de Acción Game Jam en Unreal Engine',
     },
     category: 'virtual-env',
     categoryLabel: {
-      en: 'Interactive 3D RPG',
-      es: 'RPG de Acción 3D',
+      en: 'Game Jam & Combat R&D',
+      es: 'Game Jam & Combate 3D',
     },
-    theme: 'architectural',
     workClassification: 'personal-rnd',
     year: '2022',
-    engine: 'Unreal Engine (PCD3D_SM5)',
+    engine: 'Unreal Engine (Standalone 64-bit)',
     mediaType: 'video',
-    mediaSrc: '/assets/aistudio/Goblins_Castle__64-bit_Development_PCD3D_SM5___2022-10-26_17-21-27_721806ae.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/goblins-castle-thumb.jpg',
+    mediaSrc: '/portfolio_assets/gamejam-devbot-castle.mp4',
     mediaNote: {
-      en: 'Direct Unreal Engine 64-bit Development capture (Goblins_Castle 2022-10-26): Dual-blade dungeon combat, emerald AoE slash VFX, XP level-ups, and torchlit prison halls.',
-      es: 'Grabación directa en Unreal Engine 64-bit Development (Goblins_Castle 2022-10-26): Combate doble katana, VFX de ondas esmeralda, subida de niveles XP y calabozos iluminados.',
+      en: 'Restored Standalone capture (GameJam_DevBot Preview [NetMode: Standalone] 64-bit Windows): Fast-paced dungeon sprint & melee boss encounter built under game jam time constraints.',
+      es: 'Captura Standalone restaurada (GameJam_DevBot Preview [NetMode: Standalone] Windows 64 bits): Recorrido de mazmorra y enfrentamiento contra jefe con aura verde construido bajo formato Game Jam.',
     },
     description: {
-      en: 'Atmospheric third-person gothic dungeon action RPG built in Unreal Engine (64-bit PCD3D_SM5). Features agile dual-sword combo combat, emerald circular impact VFX, XP progression HUD ("Exp to level • Kill them all enemies"), enemy encounters across iron-barred prison cells, and dynamic torchlight shadows.',
-      es: 'RPG de acción gótico en tercera persona desarrollado en Unreal Engine (64-bit PCD3D_SM5). Incluye combate ágil con dos espadas, efectos de partículas AoE esmeralda, HUD dinámico de experiencia ("Exp to level • Kill them all enemies"), combates en celdas y calabozos con iluminación de antorchas en tiempo real.',
+      en: 'Rapid-iteration Game Jam prototype built inside Unreal Engine and packaged in 64-bit Standalone mode, featuring third-person sprint locomotion through torchlit castle arches toward an AI-guarded spectral boss encounter.',
+      es: 'Prototipo de Game Jam de rápida iteración desarrollado en Unreal Engine en modo Standalone 64 bits, con locomoción en tercera persona por arcos de piedra iluminados con antorchas hacia un jefe espectral custodiado por IA.',
     },
     highlights: {
       en: [
-        'Dual-katana melee combo state machine with camera zoom & directional slash traces',
-        'Custom Niagara emerald shockwave VFX and dynamic fire/torch point lights',
-        'Live XP progression bar and enemy elimination counter HUD ("Kill them all enemies")',
+        'Game Jam Rapid Prototyping: Complete character controller, boss trigger state, and castle corridor lighting in tight sprint turnaround',
+        'Standalone 64-bit Build: Verified runtime execution outside editor viewport',
       ],
       es: [
-        'Máquina de estados de combate con doble katana, cámara dinámica y trazado de golpes',
-        'Efectos visuales de ondas esmeralda en Niagara y luces puntuales de antorchas en SM5',
-        'Barra de experiencia en vivo con subida de niveles y contador de eliminación de enemigos',
+        'Prototipado Ágil Game Jam: Controlador de personaje, estado de jefe y ambientación medieval en ciclo corto',
+        'Build Standalone 64 bits: Ejecución directa fuera del viewport del editor',
       ],
     },
-    techStack: ['Unreal Engine', 'Niagara VFX', 'Combat Mechanics', 'DirectX SM5', 'Blueprints / C++'],
-    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
-    externalLabel: {
-      en: 'Open Video in Google Drive',
-      es: 'Abrir Video en Google Drive',
-    },
-    featured: true,
+    techStack: ['Unreal Engine', 'Game Jam Sprint', 'Boss AI Encounter', 'Standalone 64-bit'],
   },
   {
-    id: 'gamejam-devbot',
+    id: 'iwg-studios-motion',
     title: {
-      en: 'DevBot Game Jam - Dungeon Wraith Combat Prototype',
-      es: 'DevBot Game Jam - Combate Táctico en Mazmorra (Standalone)',
+      en: 'IWG Studios — 3D Metallic Crest & Fractured Emissive Gold VFX',
+      es: 'IWG Studios — Emblema 3D Metálico y VFX de Fractura Emisiva',
     },
     subtitle: {
-      en: 'NetMode Standalone 64-bit Windows Gameplay & Spectral Boss Encounter',
-      es: 'Build NetMode Standalone (64-bit Windows) y Enfrentamiento contra Espectro',
+      en: '1080p 60 FPS Motion Graphics, Rigid-Body Fracture & Glowing Vein Shader Sequence',
+      es: 'Motion Graphics a 1080p 60 FPS, Fractura de Cuerpos Rígidos y Shader Emisivo Dorado',
     },
-    category: 'virtual-env',
+    category: 'art',
     categoryLabel: {
-      en: 'Game Jam Prototype',
-      es: 'Game Jam & Prototipado',
+      en: '3D Motion & VFX',
+      es: 'Motion Graphics & VFX 3D',
     },
-    theme: 'indigo',
-    workClassification: 'personal-rnd',
-    year: '2022',
-    engine: 'Unreal Engine (Standalone NetMode)',
-    mediaType: 'video',
-    mediaSrc: '/assets/aistudio/GameJam_DevBot_Preview__NetMode__Standalone____64-bit_Windows___2022-10-13_18-32-24_7aee93f0.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/gamejam-devbot-thumb.jpg',
-    mediaNote: {
-      en: 'Direct NetMode Standalone 64-bit Windows capture from DEVBOT game jam (GameJam_DevBot 2022-10-13): Stealth assassin navigation, AI spectral wraith fight, and dungeon exploration.',
-      es: 'Grabación directa NetMode Standalone 64-bit Windows del Game Jam de DEVBOT (GameJam_DevBot 2022-10-13): Combate con doble espada contra espectro con IA en mazmorra oscura.',
-    },
-    description: {
-      en: 'Fast-paced third-person dungeon combat prototype engineered under game jam time constraints at DEVBOT studio and packaged in NetMode Standalone 64-bit Windows. Showcases agile sword combat against an AI-driven floating spectral wraith, overhead health bars, hit effects, and atmospheric castle corridors.',
-      es: 'Prototipo rápido de combate en tercera persona desarrollado bajo tiempo límite en el Game Jam del estudio DEVBOT y empaquetado como NetMode Standalone 64-bit Windows. Muestra combate contra un espectro flotante con IA, barras de salud dinámicas y corredores medievales iluminados con antorchas.',
-    },
-    highlights: {
-      en: [
-        'Packaged as NetMode Standalone 64-bit Windows executable within game jam sprint',
-        'AI spectral boss enemy with patrol aggro, health bar widget, and death dissolve VFX',
-        'Fluid third-person sprinting, combat dodge angles, and high-contrast castle lighting',
-      ],
-      es: [
-        'Empaquetado como ejecutable Standalone de 64 bits dentro del sprint del Game Jam',
-        'Espectro enemigo con IA de persecución, barra de vida espacial y efecto de disolución',
-        'Locomoción ágil en tercera persona y ambientación lumínica de alto contraste',
-      ],
-    },
-    techStack: ['Unreal Engine', 'DEVBOT Game Jam', 'Standalone NetMode', 'Enemy AI', 'Combat Prototyping'],
-    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
-    externalLabel: {
-      en: 'Open Video in Google Drive',
-      es: 'Abrir Video en Google Drive',
-    },
-    featured: true,
-  },
-  {
-    id: 'vistas-del-bosque-archviz',
-    title: {
-      en: 'Vistas Del Bosque (VDB) - 3D ArchViz & Urban Surroundings Twin',
-      es: 'Vistas Del Bosque (VDB) - Gemelo Arquitectónico 3D & Alrededores',
-    },
-    subtitle: {
-      en: 'Interactive Real-Time Sky Solar Slider, 3D Urban POIs & Glowing Highway Splines',
-      es: 'Slider Solar Día/Noche en Vivo, POIs Urbanos 3D y Vialidades Luminosas en Unreal',
-    },
-    category: 'virtual-env',
-    categoryLabel: {
-      en: 'ArchViz & Urban Twin 3D',
-      es: 'ArchViz & Gemelo Urbano 3D',
-    },
-    theme: 'emerald',
-    workClassification: 'personal-rnd',
-    year: '2021',
-    engine: 'Unreal Engine (UMG & Sky Atmosphere)',
-    mediaType: 'video',
-    mediaSrc: '/assets/aistudio/VDB__1__7df7a179.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/vistas-del-bosque-thumb.jpg',
-    mediaNote: {
-      en: 'Direct Unreal Editor capture (VDB.mp4 • Vistas Del Bosque): Real-time 3D tower over Guadalajara/Zapopan skyline featuring glowing expressways (Av. Patria, Av. Acueducto), floating Alrededores POIs, and dynamic day-to-night solar time slider.',
-      es: 'Captura directa en Unreal Editor (VDB.mp4 • Vistas Del Bosque): Torre residencial 3D en Guadalajara/Zapopan con trazado luminoso de avenidas (Av. Patria, Av. Acueducto), marcadores flotantes de Alrededores y ciclo solar interactivo día/noche.',
-    },
-    description: {
-      en: 'Interactive 3D architectural visualization and urban context digital twin for Vistas Del Bosque (Zapopan/Guadalajara). Combines floating 3D city Points of Interest (Educación, Compras, Salud, Servicios, Vialidad), glowing arterial road splines, orbital camera navigation, and a real-time Sun/Sky Time-of-Day lighting slider.',
-      es: 'Visualización arquitectónica 3D interactiva y gemelo urbano para el desarrollo Vistas Del Bosque (zona Los Colomos / Andares). Integra puntos de interés flotantes por categoría (Educación, Compras, Salud, Servicios, Vialidad), trazados luminosos sobre avenidas principales, control orbital y transición dinámica día-atardecer-noche.',
-    },
-    highlights: {
-      en: [
-        'Real-time Sky Atmosphere & Sun Slider scrubbing cleanly from daylight sunset glow into starry night illumination',
-        '3D Urban Context Alrededores system mapping Bosque Los Colomos, Andares, The Landmark & main avenues',
-        'Five full interactive modules: Master Plan, Amenidades, Disponibilidad, Alrededores & Galería with compass HUD',
-      ],
-      es: [
-        'Control solar dinámico (Sky Atmosphere) con transición suave de día a atardecer y cielo nocturno estrellado',
-        'Sistema urbano de Alrededores con POIs 3D georreferenciados (Los Colomos, Andares, Av. Patria, Acueducto)',
-        'Cinco módulos interactivos completos (Master Plan, Amenidades, Disponibilidad, Alrededores, Galería) y brújula',
-      ],
-    },
-    techStack: ['Unreal Engine', 'ArchViz Digital Twin', 'UMG Interactive UI', 'Sky Atmosphere', 'Spline VFX'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/thumbs/vistas-del-bosque-thumb.jpg',
-        caption: {
-          en: 'Alrededores Urban Context — 3D Floating POIs & Glowing Arterial Splines (Av. Patria / Acueducto)',
-          es: 'Modo Alrededores — POIs Flotantes 3D y Vialidades Iluminadas (Av. Patria / Acueducto)',
-        },
-      },
-      {
-        src: '/portfolio_assets/thumbs/vistas-del-bosque-sunset.jpg',
-        caption: {
-          en: 'Real-Time Solar Time Slider (6:56 Sunset) — Dynamic Volumetric Clouds & Tower Lighting',
-          es: 'Slider Solar en Tiempo Real (6:56 Atardecer) — Nubes Volumétricas e Iluminación de Torre',
-        },
-      },
-    ],
-    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
-    externalLabel: {
-      en: 'Open Video in Google Drive',
-      es: 'Abrir Video en Google Drive',
-    },
-    featured: true,
-  },
-  {
-    id: 'procedural-world-gen',
-    title: {
-      en: 'IWG Studios - Epic Medieval Castle & Open-World Landscape',
-      es: 'IWG Studios - Castillo Medieval y Paisajes Épicos Open-World',
-    },
-    subtitle: {
-      en: 'Third-Person Action RPG Traversal, Quest HUD, Compass & Alpine Biomes',
-      es: 'Exploración RPG en Tercera Persona, HUD de Misiones, Brújula y Biomas Alpinos',
-    },
-    category: 'virtual-env',
-    categoryLabel: {
-      en: 'Open-World Landscape 3D',
-      es: 'Paisajes & RPG Open-World',
-    },
-    theme: 'emerald',
     workClassification: 'personal-rnd',
     year: '2020',
-    engine: 'Unreal Engine 4 (IWG Studios)',
+    engine: 'Cinema 4D / After Effects (60 FPS)',
     mediaType: 'video',
-    mediaSrc: '/assets/aistudio/landscape_977261be.mp4',
-    thumbnailSrc: '/portfolio_assets/thumbs/landscape-iwg-thumb.jpg',
+    mediaSrc: '/portfolio_assets/emissive-globe-vfx.mp4',
     mediaNote: {
-      en: 'Direct Unreal Engine 60 FPS capture (landscape.mp4 • IWG Studios): Custom Unreal shatter intro, stone fortress courtyard, Misiones quest tracker, compass HUD, and rolling alpine meadows.',
-      es: 'Captura directa a 60 FPS en Unreal Engine (landscape.mp4 • IWG Studios): Intro personalizada de cristal fracturado, patio medieval de piedra, panel de Misiones, brújula y valles alpinos.',
+      en: 'Restored 1080p 60 FPS studio motion reel: Procedural gold magma seam dissolve, Voronoi shard fragmentation, and metallic IWG Studios circular seal reveal.',
+      es: 'Reel de motion graphics 1080p a 60 FPS restaurado: Disolución procedural con vetas incandescentes doradas, fragmentación rígida y revelación metálica del sello IWG Studios.',
     },
     description: {
-      en: 'Original third-person medieval action RPG prototype ("IWG Studios • Paisajes Épicos y Aventuras Épicas") built in Unreal Engine at 60 FPS. Opens with a custom gold-lit fractured Unreal logo cinematic before transitioning into seamless traversal from dungeon corridors out through fortress gates into sunlit pine and wildflower mountain landscapes.',
-      es: 'Prototipo original de RPG medieval en tercera persona ("IWG Studios • Paisajes Épicos y Aventuras Épicas") construido en Unreal Engine a 60 FPS. Inicia con una intro cinemática personalizada del emblema de Unreal y transiciona sin cortes desde calabozos y murallas del castillo hasta extensos valles alpinos con pinos, flores silvestres y brújula en vivo.',
+      en: 'Full HD 60 FPS studio motion graphics sequence showcasing rigid-body Voronoi shattering, glowing ember fissure shaders, and metallic bevel compositing for Isaac’s IWG Studios emblem.',
+      es: 'Secuencia de motion graphics Full HD a 60 FPS que combina fractura rígida tipo Voronoi, shaders de fisuras incandescentes y composición metálica en bisel para el emblema de IWG Studios.',
     },
     highlights: {
       en: [
-        'Custom gold-fracture particle & audio intro sequence for IWG Studios branding',
-        'Live UMG Quest HUD ("Misiones"), directional compass ribbon, health/XP bars & dodge roll traversal',
-        'Lush outdoor landscape blending cobblestone fortresses, grass wind shaders, wildflowers & distant peaks',
+        'Rigid-Body Fracture Simulation: Multi-shard particle dispersion and controlled reverse/forward timing',
+        'Emissive Glow & Metallic Compositing: High-contrast obsidian backdrop with crisp 60 FPS frame cadence',
       ],
       es: [
-        'Intro cinemática personalizada con fractura metálica dorada para IWG Studios',
-        'HUD de Misiones en UMG, brújula direccional superior, barras de vida/XP y animación de esquive/rodada',
-        'Entorno exterior amplio que integra murallas de piedra, pastizales con viento, flores y montañas',
+        'Simulación de Fractura Rígida: Dispersión controlada de fragmentos 3D con shaders de borde incandescente',
+        'Composición Metálica a 60 FPS: Acabado limpio en alto contraste sobre fondo oscuro',
       ],
     },
-    techStack: ['Unreal Engine', 'Landscape & Foliage', 'UMG Quest HUD', 'Locomotion BlendSpace', 'Cinematics'],
-    galleryImages: [
-      {
-        src: '/portfolio_assets/thumbs/landscape-iwg-thumb.jpg',
-        caption: {
-          en: 'Outside the Castle Walls — Quest Tracker ("Misiones"), Compass HUD & Alpine Landscape',
-          es: 'Exteriores de la Fortaleza — Panel de Misiones, Brújula HUD y Paisajes Alpinos',
-        },
-      },
-    ],
-    externalUrl: 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing',
-    externalLabel: {
-      en: 'Open Video in Google Drive',
-      es: 'Abrir Video en Google Drive',
-    },
+    techStack: ['Cinema 4D', 'Rigid-Body Fracture', '60 FPS Motion Reel', 'Emissive Shaders'],
   },
 ];
 
@@ -1279,7 +1143,6 @@ interface PortfolioViewProps {
   onSwitchToAbout: () => void;
   onSwitchToGame?: () => void;
   onSwitchToFishFeeder?: () => void;
-  onOpenGddPage?: () => void;
 }
 
 export function PortfolioView({
@@ -1288,55 +1151,19 @@ export function PortfolioView({
   onSwitchToAbout,
   onSwitchToGame,
   onSwitchToFishFeeder,
-  onOpenGddPage,
 }: PortfolioViewProps) {
   const isEn = language === 'en';
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [featuredGame, setFeaturedGame] = useState<'conveyor' | 'fish'>('conveyor');
-  const [featuredMediaTab, setFeaturedMediaTab] = useState<'video' | 'thumb' | 'popup'>('video');
-  const [featuredMuted, setFeaturedMuted] = useState<boolean>(true);
-  const [selectedBiomeIndex, setSelectedBiomeIndex] = useState<number>(0);
-
-  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [activeModalProject, setActiveModalProject] = useState<ProjectItem | null>(null);
-  const [isGddModalOpen, setIsGddModalOpen] = useState<boolean>(false);
-  const [modalViewMode, setModalViewMode] = useState<'primary' | 'gallery'>('primary');
-  const [modalVideoSource, setModalVideoSource] = useState<'youtube' | 'local'>('youtube');
   const [selectedArtIndex, setSelectedArtIndex] = useState<number>(0);
+  const [selectedValdrisArtIndex, setSelectedValdrisArtIndex] = useState<number>(0);
   const [videoErrors, setVideoErrors] = useState<Record<string, boolean>>({});
   const [modalVideoError, setModalVideoError] = useState<boolean>(false);
 
-  const openProjectModal = (
-    project: ProjectItem,
-    initialMode: 'primary' | 'gallery' = 'primary',
-    initialArtIdx = 0
-  ) => {
-    if (project.id === 'the-last-relic-oathbreaker') {
-      if (!IS_GDD_PUBLICLY_RELEASED) return;
-      if (onOpenGddPage) {
-        onOpenGddPage();
-      } else {
-        setIsGddModalOpen(true);
-      }
-      return;
-    }
+  const openProjectModal = (project: ProjectItem) => {
     setModalVideoError(false);
-    setModalViewMode(initialMode);
-    setModalVideoSource(project.mediaSrc ? 'local' : 'youtube');
-    setSelectedArtIndex(initialArtIdx);
     setActiveModalProject(project);
   };
-
-  useEffect(() => {
-    if (!activeModalProject) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveModalProject(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeModalProject]);
 
   const categories = [
     {
@@ -1345,67 +1172,38 @@ export function PortfolioView({
       icon: Layers,
     },
     {
-      id: 'playable-games',
-      label: isEn ? 'Playable 3D Games' : 'Juegos 3D Jugables',
-      icon: Gamepad2,
-    },
-    ...(IS_GDD_PUBLICLY_RELEASED
-      ? [
-          {
-            id: 'game-design',
-            label: isEn ? 'Game Design (GDD)' : 'Diseño de Juegos (GDD)',
-            icon: BookOpen,
-          },
-        ]
-      : []),
-    {
       id: 'aaa-studio',
-      label: isEn ? 'AAA Studio (NDA)' : 'Estudio AAA (NDA)',
+      label: isEn ? 'AAA Studio Titles (NDA)' : 'Títulos AAA de Estudio (NDA)',
       icon: Trophy,
     },
     {
-      id: 'simulation',
-      label: isEn ? 'Digital Twins & SaaS' : 'Gemelos Digitales & SaaS',
-      icon: Boxes,
+      id: 'personal-rnd',
+      label: isEn ? 'Personal R&D Screen Captures' : 'I+D Personal (Screen Recordings)',
+      icon: Monitor,
     },
     {
       id: 'virtual-env',
-      label: isEn ? 'Unreal & 3D Worlds' : 'Entornos & Unreal 3D',
+      label: isEn ? 'Interactive Environments' : 'Entornos Interactivos',
       icon: Compass,
     },
     {
+      id: 'simulation',
+      label: isEn ? '3D Simulation & Digital Twins' : 'Simulación & Gemelos Digitales',
+      icon: Boxes,
+    },
+    {
       id: 'art',
-      label: isEn ? 'Concept Art' : 'Arte Conceptual',
-      icon: Palette,
+      label: isEn ? 'Visual Art & AI Video' : 'Arte Visual & Video IA',
+      icon: Film,
     },
   ];
 
   const filteredProjects = PORTFOLIO_PROJECTS.filter((p) => {
     if (selectedCategory === 'all') return true;
     if (selectedCategory === 'aaa-studio') return p.workClassification === 'aaa-studio';
+    if (selectedCategory === 'personal-rnd') return p.workClassification === 'personal-rnd';
     return p.category === selectedCategory;
   });
-
-  const isFeaturedFish = featuredGame === 'fish';
-  const featuredProjectId = isFeaturedFish ? 'fish-feeder-3d' : 'tile-absorber-3d';
-  const featuredVideoSrc = isFeaturedFish
-    ? '/assets/aistudio/Fish_feeder_6c148142.mp4'
-    : '/assets/aistudio/tile_absorber_64df8e71.mp4';
-  const featuredPosterSrc = isFeaturedFish
-    ? '/portfolio_assets/thumbs/fish-feeder-gameplay.jpg'
-    : '/portfolio_assets/thumbs/tile-absorber-gameplay.jpg';
-  const featuredThumbSrc = isFeaturedFish
-    ? '/assets/aistudio/image_d3be3235.png'
-    : realGameScreenshot;
-  const featuredPopupSrc = isFeaturedFish
-    ? isEn
-      ? '/assets/popups/fof_win_en.png'
-      : '/assets/popups/fof_win_es.png'
-    : isEn
-    ? '/assets/popups/conveyor_win_en.png'
-    : '/assets/popups/conveyor_win_es.png';
-
-  const modalTheme = activeModalProject ? THEME_PALETTES[activeModalProject.theme] : THEME_PALETTES.cyber;
 
   return (
     <div className="w-full flex flex-col space-y-8 animate-fade-in pb-16">
@@ -1492,6 +1290,17 @@ export function PortfolioView({
               <ExternalLink className="w-3 h-3 text-slate-400" />
             </a>
 
+            <a
+              href="https://www.youtube.com/@TheLastpick-t6r"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-200 font-medium border border-red-500/35 shadow-xs transition-all hover:scale-[1.02]"
+            >
+              <Film className="w-4 h-4 text-red-400" />
+              <span>{isEn ? 'YouTube: The Last Pick' : 'YouTube: The Last Pick'}</span>
+              <ExternalLink className="w-3 h-3 text-red-300" />
+            </a>
+
             <button
               type="button"
               onClick={onSwitchToAbout}
@@ -1509,7 +1318,7 @@ export function PortfolioView({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white font-bold transition-all hover:scale-[1.02] shadow-sm shadow-cyan-950/40"
               >
                 <Gamepad2 className="w-4 h-4 text-cyan-300" />
-                <span>{isEn ? 'Play Conveyor Realms' : 'Jugar Conveyor Realms'}</span>
+                <span>{isEn ? '🎮 Play Conveyor Realms' : '🎮 Jugar Conveyor Realms'}</span>
                 <ChevronRight className="w-3 h-3" />
               </button>
             )}
@@ -1521,7 +1330,7 @@ export function PortfolioView({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold transition-all hover:scale-[1.02] shadow-sm shadow-teal-950/40"
               >
                 <Fish className="w-4 h-4 text-emerald-200" />
-                <span>{isEn ? 'Play Fish Feeder' : 'Jugar Fish Feeder'}</span>
+                <span>{isEn ? '🐟 Play Fish Feeder' : '🐟 Jugar Fish Feeder'}</span>
                 <ChevronRight className="w-3 h-3" />
               </button>
             )}
@@ -1530,21 +1339,21 @@ export function PortfolioView({
       </section>
 
       {/* Verified Shipped AAA Highlight Banner */}
-      <section className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <section className="bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border border-amber-500/35 rounded-2xl p-5 sm:p-6 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md">
             <Trophy className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              <h2 className="text-base sm:text-lg font-bold text-white">
                 {isEn ? 'Shipped AAA Titles in Public Credits' : 'Títulos AAA Lanzados con Crédito Público'}
               </h2>
-              <span className="text-xs bg-amber-100 text-amber-900 font-semibold px-2 py-0.5 rounded-full border border-amber-300">
+              <span className="text-xs bg-amber-500/20 text-amber-300 font-semibold px-2 py-0.5 rounded-full border border-amber-500/40">
                 {isEn ? 'Verified on MobyGames' : 'Verificado en MobyGames'}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
               {isEn ? (
                 <>
                   Isaac Gómez Estrada is officially credited on <strong>EA Sports College Football 25</strong> (PS5, Xbox
@@ -1572,7 +1381,7 @@ export function PortfolioView({
       </section>
 
       {/* Media Attribution & Studio NDA Disclosure Banner */}
-      <section className="bg-slate-900 text-white border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <section className="bg-slate-900/95 text-white border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/30">
             <ShieldCheck className="w-5 h-5" />
@@ -1589,15 +1398,15 @@ export function PortfolioView({
             <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
               {isEn ? (
                 <>
-                  <span className="text-amber-300 font-semibold">AAA Studio & Client Projects (EA Sports / DEVBOT / Flex):</span> Protected by corporate NDAs. Shipped console systems are demonstrated through authorized official broadcasts and verified MobyGames credits.
+                  <span className="text-amber-300 font-semibold">AAA Studio & Client Projects (EA Sports / DEVBOT / Flex):</span> Protected by strict corporate NDAs. Internal workstation screen recordings are not published. Shipped game systems are demonstrated through authorized official broadcasts and verified MobyGames credits.
                   <br />
-                  <span className="text-sky-300 font-semibold">Direct Captures & Live 3D Games:</span> Gameplay recordings, Unreal Engine viewports, and browser-playable 3D titles showcase Isaac&apos;s own engineering and technical art pipelines.
+                  <span className="text-sky-300 font-semibold">Screen Recording Videos:</span> The direct viewport recordings in this portfolio showcase Isaac&apos;s personal technical R&amp;D and independent Unreal Engine experiments (dungeon Action-RPG combat, Zapopan ArchViz, dedicated server multiplayer networking, and standalone AI prototypes).
                 </>
               ) : (
                 <>
-                  <span className="text-amber-300 font-semibold">Títulos AAA y Proyectos de Estudio (EA Sports / DEVBOT / Flex):</span> Protegidos por acuerdos de confidencialidad (NDA). Los sistemas lanzados se demuestran con transmisiones oficiales autorizadas y créditos verificados en MobyGames.
+                  <span className="text-amber-300 font-semibold">Títulos AAA y Proyectos de Estudio (EA Sports / DEVBOT / Flex):</span> Protegidos por estrictos acuerdos de confidencialidad (NDA). Las grabaciones de pantalla de estaciones internas de estudio no se divulgan. Los sistemas lanzados se demuestran con transmisiones oficiales y créditos verificados en MobyGames.
                   <br />
-                  <span className="text-sky-300 font-semibold">Capturas Directas y Juegos 3D Propios:</span> Los videos de gameplay, simulaciones en Unreal Engine y versiones 3D jugables en navegador corresponden al desarrollo e I+D técnico directo de Isaac.
+                  <span className="text-sky-300 font-semibold">Videos de Grabación de Pantalla (Screen):</span> Las grabaciones de pantalla directa corresponden exclusivamente al I+D técnico personal e independiente de Isaac en Unreal Engine (combate RPG en mazmorras, ArchViz urbano en Zapopan, servidor dedicado multijugador y prototipos IA standalone).
                 </>
               )}
             </p>
@@ -1605,591 +1414,442 @@ export function PortfolioView({
         </div>
       </section>
 
-      {/* DEDICATED DUAL-EDITION SHOWCASE SECTION: Conveyor Realms & Fish Feeder */}
-      <section
-        className={`relative overflow-hidden rounded-3xl text-white border-2 p-6 sm:p-8 md:p-10 shadow-2xl transition-colors duration-500 ${
-          isFeaturedFish
-            ? 'bg-gradient-to-br from-slate-950 via-teal-950 to-cyan-950 border-teal-400/40'
-            : 'bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 border-cyan-500/35'
-        }`}
-      >
-        {/* Glowing atmospheric backdrop */}
-        <div
-          className={`absolute top-0 right-1/4 -mt-16 w-96 h-96 rounded-full blur-3xl pointer-events-none transition-colors duration-500 ${
-            isFeaturedFish ? 'bg-teal-400/15' : 'bg-cyan-500/10'
-          }`}
-        />
-        <div
-          className={`absolute bottom-0 right-0 -mb-16 -mr-16 w-80 h-80 rounded-full blur-3xl pointer-events-none transition-colors duration-500 ${
-            isFeaturedFish ? 'bg-emerald-500/15' : 'bg-indigo-500/15'
-          }`}
-        />
+      {/* ========================================================================
+          DEDICATED STUDIO SECTION: DIMPZ GAMES (Original IP & Game Catalog)
+          Flagship Crown Jewel: Valdris Chronicle: Last Relic — Episode I
+          Featured Catalog: Conveyor Realms · Fish Feeder 3D · Goblins Castle
+      ======================================================================== */}
+      {(() => {
+        const valdrisProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'valdris-chronicle-last-relic');
+        const conveyorProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'tile-absorber-3d');
+        const fishProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'fish-feeder-3d');
+        const goblinsProject = PORTFOLIO_PROJECTS.find((p) => p.id === 'goblins-castle');
+        const valdrisGallery = valdrisProject?.galleryImages || [];
+        const activeValdrisArt = valdrisGallery[selectedValdrisArtIndex] || valdrisGallery[0];
 
-        <div className="relative z-10 space-y-8">
-          {/* Edition Selector Bar + Section Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/10 pb-6">
-            <div className="space-y-3 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <div
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider ${
-                    isFeaturedFish
-                      ? 'bg-teal-500/20 border-teal-400/40 text-teal-200'
-                      : 'bg-cyan-500/20 border-cyan-400/40 text-cyan-300'
-                  }`}
-                >
-                  {isFeaturedFish ? (
-                    <Fish className="w-4 h-4 text-teal-300" />
-                  ) : (
-                    <Gamepad2 className="w-4 h-4 text-cyan-400 animate-pulse" />
-                  )}
-                  <span>
+        return (
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-stone-950 to-amber-950/30 text-white border-2 border-amber-500/45 p-6 sm:p-8 md:p-10 shadow-2xl space-y-10">
+            <div className="absolute top-0 right-1/4 -mt-20 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            {/* STUDIO HEADER: DIMPZ GAMES */}
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-amber-500/25 pb-6">
+              <div className="flex items-start sm:items-center gap-4">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-slate-900 shrink-0 shadow-lg">
+                  <img
+                    src="/portfolio_assets/concept-artwork-1.png"
+                    alt="Dimpz Games Crest"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-widest">
+                    <Flame className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{isEn ? 'Independent Game Studio & Original IP Label' : 'Estudio Independiente & Sello de IPs Originales'}</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white">
+                    Dimpz Games
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
                     {isEn
-                      ? 'Featured 3D Engine • Dual Playable Editions'
-                      : 'Showcase Estelar • Ediciones 3D Jugables'}
-                  </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/60" />
-                  <span className="text-white/80 font-mono text-[10px]">Three.js / WebGL</span>
-                </div>
-
-                {/* Version Switcher Buttons */}
-                <div className="inline-flex items-center rounded-xl bg-slate-900/90 border border-white/15 p-1 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFeaturedGame('conveyor');
-                      setFeaturedMediaTab('video');
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                      !isFeaturedFish
-                        ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 shadow'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    <Gamepad2 className="w-3.5 h-3.5" />
-                    <span>Conveyor Realms</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFeaturedGame('fish');
-                      setFeaturedMediaTab('video');
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                      isFeaturedFish
-                        ? 'bg-gradient-to-r from-teal-400 to-emerald-500 text-slate-950 shadow'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    <Fish className="w-3.5 h-3.5" />
-                    <span>Fish Feeder (Aquatic)</span>
-                  </button>
+                      ? 'Original game development studio created by Isaac Gómez Estrada—spanning UE5 200-player tactical combat, browser-native Three.js WebGL puzzle-action games, and Unreal Engine gameplay prototypes.'
+                      : 'Estudio de desarrollo de videojuegos originales fundado por Isaac Gómez Estrada: desde combate táctico PvPvE para 200 jugadores en Unreal Engine 5 hasta juegos WebGL jugables en navegador y prototipos en UE.'}
+                  </p>
                 </div>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight flex items-center gap-3 flex-wrap">
-                <span>
-                  {isFeaturedFish
-                    ? 'Fish Feeder (Aquatic 3D Pearl Edition)'
-                    : 'Conveyor Realms (Tile Absorber 3D)'}
-                </span>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono">
-                  {isEn ? '100% Playable in Browser' : '100% Jugable en Navegador'}
-                </span>
-              </h2>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                {isFeaturedFish ? (
-                  isEn ? (
-                    <>
-                      Aquatic Coral Reef edition powered by the same custom Three.js conveyor engine: swimming 3D fish runners, iridescent pearls, water tracks, explosive pearl wildcards, and bespoke coastal Victory &amp; Game Over pop-ups.{' '}
-                      <span className="text-amber-300 font-semibold">Audio Credits: +1 (809) 716-1036 Rafael E. Espada.</span>
-                    </>
-                  ) : (
-                    <>
-                      Edición acuática Coral Reef sobre el motor Conveyor Three.js: peces 3D animados nadando en pista marina, perlas iridiscentes especiales, comodines oceánicos y pop-ups temáticos de Victoria y Derrota.{' '}
-                      <span className="text-amber-300 font-semibold">Créditos de Audio: +1 (809) 716-1036 Rafael E. Espada.</span>
-                    </>
-                  )
-                ) : isEn ? (
-                  <>
-                    An original 3D spatial puzzle-action game designed, architected, and coded from scratch by Isaac Gómez Estrada. Combines 60 FPS Three.js WebGL graphics, orthogonal conveyor loops, queue state machines, an evolving 3-tier wildcard economy, and Supabase cloud leaderboards.{' '}
-                    <span className="text-amber-300 font-semibold">Audio Credits: +1 (809) 716-1036 Rafael E. Espada.</span>
-                  </>
-                ) : (
-                  <>
-                    Videojuego original de puzzle-acción espacial en 3D diseñado y programado desde cero por Isaac Gómez Estrada. Combina WebGL en Three.js a 60 FPS, bandas transportadoras ortogonales, comodines tácticos en 3 tiers y récords en la nube con Supabase.{' '}
-                    <span className="text-amber-300 font-semibold">Créditos de Audio: +1 (809) 716-1036 Rafael E. Espada.</span>
-                  </>
-                )}
-              </p>
-            </div>
-
-            {/* Quick Play CTAs */}
-            <div className="shrink-0 flex items-center gap-2.5 flex-wrap">
-              {onSwitchToGame && (
-                <button
-                  type="button"
-                  onClick={onSwitchToGame}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm shadow-xl transition-all hover:scale-105 active:scale-95 ${
-                    !isFeaturedFish
-                      ? 'bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-600 text-slate-950 shadow-cyan-950/60'
-                      : 'bg-slate-800/90 hover:bg-slate-700 text-white border border-white/15'
-                  }`}
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a
+                  href="https://github.com/Orb-lite/Game-Design-document"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-xs transition-all cursor-pointer"
                 >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>{isEn ? 'Play Conveyor Realms' : 'Jugar Conveyor Realms'}</span>
-                </button>
-              )}
-              {onSwitchToFishFeeder && (
-                <button
-                  type="button"
-                  onClick={onSwitchToFishFeeder}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm shadow-xl transition-all hover:scale-105 active:scale-95 ${
-                    isFeaturedFish
-                      ? 'bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-400 text-slate-950 shadow-teal-950/60'
-                      : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40'
-                  }`}
-                >
-                  <Fish className="w-4 h-4" />
-                  <span>{isEn ? 'Play Fish Feeder' : 'Jugar Fish Feeder'}</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Interactive Video + Media Selector + Quick Specs */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 space-y-4">
-              {/* Main 16:9 Stage (Live Video / Key Art Thumbnail / Pop-Up Artwork) */}
-              <div
-                className={`relative aspect-video rounded-2xl overflow-hidden border-2 shadow-2xl bg-slate-950 ${
-                  isFeaturedFish ? 'border-teal-400/45' : 'border-cyan-500/40'
-                }`}
-              >
-                {featuredMediaTab === 'video' ? (
-                  <>
-                    <video
-                      key={featuredVideoSrc}
-                      src={featuredVideoSrc}
-                      poster={featuredPosterSrc}
-                      autoPlay
-                      loop
-                      muted={featuredMuted}
-                      playsInline
-                      controls
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setFeaturedMuted((m) => !m)}
-                      className="absolute top-3 right-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 hover:bg-slate-900 text-white text-[11px] font-semibold border border-white/20 backdrop-blur-md transition-colors"
-                    >
-                      {featuredMuted ? <VolumeX className="w-3.5 h-3.5 text-slate-300" /> : <Volume2 className="w-3.5 h-3.5 text-cyan-300" />}
-                      <span>{featuredMuted ? (isEn ? 'Muted' : 'Sin audio') : (isEn ? 'Audio On' : 'Con audio')}</span>
-                    </button>
-                  </>
-                ) : featuredMediaTab === 'thumb' ? (
-                  <img
-                    src={featuredThumbSrc}
-                    alt={isFeaturedFish ? 'Fish Feeder Key Art' : 'Conveyor Realms Screenshot'}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={featuredPopupSrc}
-                    alt={isFeaturedFish ? 'Fish Feeder Victory Pop-Up' : 'Conveyor Realms Victory Pop-Up'}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-
-                {/* Top Left Status Pill */}
-                <div className="absolute top-3 left-3 pointer-events-none flex items-center gap-2">
-                  <span
-                    className={`text-[11px] font-mono font-bold bg-slate-950/85 px-3 py-1 rounded-full border backdrop-blur-md flex items-center gap-1.5 ${
-                      isFeaturedFish ? 'text-teal-300 border-teal-400/40' : 'text-cyan-300 border-cyan-500/40'
-                    }`}
-                  >
-                    <Activity className="w-3.5 h-3.5 animate-spin" />
-                    <span>{isFeaturedFish ? 'Fish Feeder • Gameplay 1080p' : 'Conveyor Realms • Gameplay 1080p'}</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Media Switcher Strip: Video / Miniatura / Pop-Up */}
-              <div className="grid grid-cols-3 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setFeaturedMediaTab('video')}
-                  className={`group flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all ${
-                    featuredMediaTab === 'video'
-                      ? isFeaturedFish
-                        ? 'bg-teal-500/20 border-teal-400 text-white'
-                        : 'bg-cyan-500/20 border-cyan-400 text-white'
-                      : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
-                  }`}
-                >
-                  <img
-                    src={featuredPosterSrc}
-                    alt="Video preview"
-                    className="w-12 h-8 rounded object-cover shrink-0 border border-white/10"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold truncate">{isEn ? 'Gameplay Video' : 'Video Gameplay'}</p>
-                    <p className="text-[10px] text-slate-400 truncate">1080p MP4</p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFeaturedMediaTab('thumb')}
-                  className={`group flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all ${
-                    featuredMediaTab === 'thumb'
-                      ? isFeaturedFish
-                        ? 'bg-teal-500/20 border-teal-400 text-white'
-                        : 'bg-cyan-500/20 border-cyan-400 text-white'
-                      : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
-                  }`}
-                >
-                  <img
-                    src={featuredThumbSrc}
-                    alt="Thumbnail key art"
-                    className="w-12 h-8 rounded object-cover shrink-0 border border-white/10"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold truncate">{isEn ? 'Key Art / HUD' : 'Miniatura / HUD'}</p>
-                    <p className="text-[10px] text-slate-400 truncate">{isFeaturedFish ? 'Coral Banner' : 'Cyber Frontier'}</p>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFeaturedMediaTab('popup')}
-                  className={`group flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all ${
-                    featuredMediaTab === 'popup'
-                      ? isFeaturedFish
-                        ? 'bg-teal-500/20 border-teal-400 text-white'
-                        : 'bg-cyan-500/20 border-cyan-400 text-white'
-                      : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'
-                  }`}
-                >
-                  <img
-                    src={featuredPopupSrc}
-                    alt="Victory popup artwork"
-                    className="w-12 h-8 rounded object-cover shrink-0 border border-white/10"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold truncate">{isEn ? 'Game Pop-Ups' : 'Pop-Ups UI'}</p>
-                    <p className="text-[10px] text-slate-400 truncate">{isEn ? 'Win / Defeat' : 'Victoria / Derrota'}</p>
-                  </div>
-                </button>
-              </div>
-
-              {/* Sub-strip metrics */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
-                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                  <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'Engine' : 'Motor'}</p>
-                  <p className="text-white font-bold font-mono mt-0.5">Three.js / WebGL</p>
-                </div>
-                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                  <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'Wildcards' : 'Comodines'}</p>
-                  <p className="text-amber-300 font-bold font-mono mt-0.5">9 (3 Tiers)</p>
-                </div>
-                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                  <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'Health Pool' : 'Vidas'}</p>
-                  <p className="text-rose-400 font-bold font-mono mt-0.5">5 Corazones + Regen</p>
-                </div>
-                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                  <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'Cloud Data' : 'Persistencia'}</p>
-                  <p className="text-cyan-300 font-bold font-mono mt-0.5">Supabase SQL</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Architecture + World Themes Strip + Modal Trigger */}
-            <div className="lg:col-span-5 space-y-4">
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3">
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <Cpu className={`w-4 h-4 ${isFeaturedFish ? 'text-teal-300' : 'text-cyan-400'}`} />
-                  <span>{isEn ? 'Architecture & Technical Innovation' : 'Arquitectura e Innovación Técnica'}</span>
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {isEn ? (
-                    <>
-                      Built without heavy monolithic frameworks for instant load times and zero input latency.
-                      The custom render loop coordinates instanced geometry, procedural biome shaders, orbital conveyor physics,
-                      and React 19 UI pop-ups & modals synchronized with Supabase cloud scores.
-                    </>
-                  ) : (
-                    <>
-                      Construido sin frameworks monolíticos pesados para lograr carga inmediata y cero latencia de entrada.
-                      El render loop coordina geometría instanciada, shaders de biomas, física orbital de cintas/peces y
-                      pop-ups interactivos en React 19 sincronizados con Supabase.
-                    </>
-                  )}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {['Three.js', 'WebGL', 'TypeScript', 'React 19', 'Web Audio API', 'Supabase Realtime', 'Tailwind CSS'].map((tech, i) => (
-                    <span
-                      key={i}
-                      className={`text-[10px] font-semibold bg-slate-800 px-2 py-0.5 rounded-md border border-slate-700/80 ${
-                        isFeaturedFish ? 'text-teal-200' : 'text-cyan-200'
-                      }`}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* World Biomes & Visual Themes Preview Grid */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Palette className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{isEn ? 'World Themes & Biomes (Procedural)' : 'Temas y Biomas de Mundo (Procedurales)'}</span>
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-400">
-                    {WORLD_THEMES[selectedBiomeIndex].name}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-4 gap-2">
-                  {WORLD_THEMES.map((biome, idx) => {
-                    const active = selectedBiomeIndex === idx;
-                    return (
-                      <button
-                        key={biome.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedBiomeIndex(idx);
-                          setFeaturedGame(biome.game);
-                        }}
-                        className={`group relative aspect-video rounded-lg overflow-hidden border transition-all ${
-                          active
-                            ? 'border-amber-400 ring-2 ring-amber-400/40 scale-[1.03]'
-                            : 'border-slate-700 hover:border-slate-500 opacity-85 hover:opacity-100'
-                        }`}
-                        title={`${biome.name} (${biome.tag})`}
-                      >
-                        <img src={biome.src} alt={biome.name} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex items-end p-1">
-                          <span className="text-[9px] font-bold text-white leading-tight truncate w-full text-left">
-                            {biome.name}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex flex-col sm:flex-row items-center gap-2.5">
-                {isFeaturedFish && onSwitchToFishFeeder ? (
-                  <button
-                    type="button"
-                    onClick={onSwitchToFishFeeder}
-                    className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-500 hover:from-teal-300 hover:to-emerald-400 text-slate-950 font-black text-xs shadow-md transition-all"
-                  >
-                    <Fish className="w-4 h-4 text-slate-950" />
-                    <span>{isEn ? 'Launch Fish Feeder 3D' : 'Lanzar Fish Feeder 3D'}</span>
-                  </button>
-                ) : onSwitchToGame ? (
+                  <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{isEn ? 'Valdris Master GDD' : 'Master GDD de Valdris'}</span>
+                </a>
+                {onSwitchToGame && (
                   <button
                     type="button"
                     onClick={onSwitchToGame}
-                    className="w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs shadow-md transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-black text-xs shadow-lg transition-all hover:scale-105 cursor-pointer"
                   >
                     <Gamepad2 className="w-4 h-4 text-slate-950" />
-                    <span>{isEn ? 'Launch Conveyor Realms' : 'Lanzar Conveyor Realms'}</span>
+                    <span>{isEn ? 'Play Conveyor Realms' : 'Jugar Conveyor Realms'}</span>
                   </button>
-                ) : null}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = PORTFOLIO_PROJECTS.find((p) => p.id === featuredProjectId);
-                    if (target) openProjectModal(target, 'gallery', 4);
-                  }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs border border-slate-700 transition-all"
-                >
-                  <Images className="w-4 h-4" />
-                  <span>{isEn ? 'Pop-Ups & Thumbs' : 'Pop-Ups y Galería'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = PORTFOLIO_PROJECTS.find((p) => p.id === featuredProjectId);
-                    if (target) openProjectModal(target, 'primary', 0);
-                  }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition-all"
-                >
-                  <Info className="w-4 h-4 text-cyan-400" />
-                  <span>{isEn ? 'Full Specs' : 'Ficha Completa'}</span>
-                </button>
+                )}
+                {onSwitchToFishFeeder && (
+                  <button
+                    type="button"
+                    onClick={onSwitchToFishFeeder}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-500 hover:from-teal-300 hover:to-emerald-400 text-slate-950 font-black text-xs shadow-lg transition-all hover:scale-105 cursor-pointer"
+                  >
+                    <Fish className="w-4 h-4 text-slate-950" />
+                    <span>{isEn ? 'Play Fish Feeder' : 'Jugar Fish Feeder'}</span>
+                  </button>
+                )}
               </div>
             </div>
-          </div>
 
-          {/* THREE TECHNICAL PILLARS: Mechanics, XP Progression, Life/Death */}
-          <div className="space-y-4 pt-4 border-t border-white/10">
-            <div className="text-center md:text-left">
-              <h3 className="text-lg sm:text-xl font-black text-white flex items-center justify-center md:justify-start gap-2">
-                <Sparkles className="w-5 h-5 text-cyan-400" />
-                <span>
-                  {isEn
-                    ? 'Deep-Dive: Core Mechanics, Experience & Life/Death Systems'
-                    : 'Análisis a Fondo: Mecánicas Creadas, Sistema de Experiencia y Vida/Muerte'}
+            {/* CROWN JEWEL / LA JOYA PRINCIPAL: VALDRIS CHRONICLE: LAST RELIC EPISODE I */}
+            <div className="relative z-10 rounded-2xl bg-slate-900/55 border border-amber-500/35 p-5 sm:p-7 space-y-6 shadow-inner">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-amber-900/50 pb-5">
+                <div className="space-y-2 max-w-3xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/25 to-orange-500/20 border border-amber-400/50 text-amber-200 text-xs font-black uppercase tracking-wider">
+                    <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{isEn ? 'Studio Crown Jewel · Flagship Original IP' : 'Joya Principal del Estudio · IP Insignia'}</span>
+                    <span className="text-white/30">•</span>
+                    <span className="text-amber-300 font-mono text-[10px]">UE5 · 200-Player PvPvE</span>
+                  </div>
+
+                  <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3 flex-wrap">
+                    <span>Valdris Chronicle: Last Relic — Episode I</span>
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono">
+                      {isEn ? 'Playable Prototype + Master GDD' : 'Prototipo Jugable + Master GDD'}
+                    </span>
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {isEn ? (
+                      <>
+                        Tactical TPS Battle Royale &amp; Dark Medieval Action PvPvE for <strong>200 players</strong> in Unreal Engine 5
+                        (Replication Graph, Direct3D 12). Across a <strong>5-Act match loop (15–18 min)</strong> beneath The Abyssal Ash, every player starts identically as a Warrior and forges their discipline across 6 combat archetypes, <strong>8 Ether Seals</strong>, 4 biomes, and 90 zero-stat cosmetic skins until <strong>Black Bell Sudden Death</strong> in the Throne Hall.
+                      </>
+                    ) : (
+                      <>
+                        Battle Royale táctico TPS y Acción Dark Medieval PvPvE para <strong>200 jugadores</strong> en Unreal Engine 5
+                        (Replication Graph, Direct3D 12). En partidas de <strong>5 Actos (15–18 min)</strong> bajo The Abyssal Ash, todos inician idénticos como Warrior y forjan su disciplina (6 arquetipos y <strong>8 Sellos de Éter</strong>) con 90 skins cosméticas Cero Pay-to-Win rumbo a <strong>The Black Bell</strong> en el Salón del Trono.
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                {valdrisProject && (
+                  <button
+                    type="button"
+                    onClick={() => openProjectModal(valdrisProject)}
+                    className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-amber-950/60 transition-all hover:scale-105 cursor-pointer"
+                  >
+                    <Maximize2 className="w-4 h-4 text-slate-950" />
+                    <span>{isEn ? 'Full Specs & 9 Artworks' : 'Ficha Técnica y 9 Artes'}</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Valdris Main Media Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="relative aspect-video rounded-2xl overflow-hidden border-2 border-amber-500/45 shadow-2xl bg-slate-950">
+                    <video
+                      src="/assets/aistudio/mp4_3de8bc9b.mp4"
+                      poster="/assets/aistudio/image_c05930f7_b8d13f83.jpg"
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      preload="metadata"
+                      className="w-full h-full object-contain bg-slate-950"
+                    />
+                    <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
+                      <span className="text-[11px] font-mono font-bold bg-slate-900/90 text-amber-300 px-3 py-1 rounded-full border border-amber-500/35 backdrop-blur-md flex items-center gap-1.5">
+                        <Play className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        <span>{isEn ? 'VC_LastRelicPreview · UE5 Combat Loop' : 'VC_LastRelicPreview · Combate UE5'}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
+                    <div className="bg-slate-950/80 border border-amber-900/50 rounded-xl p-2.5">
+                      <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'Match Scale' : 'Escala'}</p>
+                      <p className="text-white font-bold font-mono mt-0.5">200 Players</p>
+                    </div>
+                    <div className="bg-slate-950/80 border border-amber-900/50 rounded-xl p-2.5">
+                      <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? '5-Act Loop' : 'Loop 5 Actos'}</p>
+                      <p className="text-amber-300 font-bold font-mono mt-0.5">15–18 Minutes</p>
+                    </div>
+                    <div className="bg-slate-950/80 border border-amber-900/50 rounded-xl p-2.5">
+                      <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'Gold Cap' : 'Tope Oro'}</p>
+                      <p className="text-orange-300 font-bold font-mono mt-0.5">35% → 50% Lv.100</p>
+                    </div>
+                    <div className="bg-slate-950/80 border border-amber-900/50 rounded-xl p-2.5">
+                      <p className="text-[10px] uppercase font-bold text-slate-400">{isEn ? 'UE5 Netcode' : 'Red UE5'}</p>
+                      <p className="text-emerald-300 font-bold font-mono mt-0.5">RepGraph 50–80m</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: 9-Artwork Class & Relic Selector */}
+                <div className="lg:col-span-5 space-y-3">
+                  <div className="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-bold text-amber-300 flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-amber-400" />
+                        <span>{isEn ? 'Disciplines, Relic Sets & Key Art' : 'Disciplinas, Sets Reliquia & Arte'}</span>
+                      </h4>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {selectedValdrisArtIndex + 1} / {valdrisGallery.length}
+                      </span>
+                    </div>
+
+                    {activeValdrisArt && (
+                      <div className="space-y-2">
+                        <div
+                          className="w-full h-56 rounded-xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center cursor-pointer"
+                          onClick={() => valdrisProject && openProjectModal(valdrisProject)}
+                        >
+                          <img
+                            src={activeValdrisArt.src}
+                            alt={activeValdrisArt.caption ? activeValdrisArt.caption[language] : 'Valdris Chronicle'}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        {activeValdrisArt.caption && (
+                          <p className="text-xs text-slate-200 font-medium leading-snug">
+                            {activeValdrisArt.caption[language] || activeValdrisArt.caption.en}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-5 gap-1.5 pt-1">
+                      {valdrisGallery.map((art, idx) => (
+                        <button
+                          key={art.src}
+                          type="button"
+                          onClick={() => setSelectedValdrisArtIndex(idx)}
+                          className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all bg-slate-950 ${
+                            selectedValdrisArtIndex === idx
+                              ? 'border-amber-400 ring-2 ring-amber-400/40 scale-105'
+                              : 'border-slate-700/80 opacity-75 hover:opacity-100'
+                          }`}
+                          title={art.caption ? art.caption[language] : `Art ${idx + 1}`}
+                        >
+                          <img src={art.src} alt="" className="w-full h-full object-cover object-top" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Three Master GDD Pillars */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-amber-900/40">
+                <div className="rounded-xl bg-slate-950/75 border border-amber-500/25 p-4 space-y-2">
+                  <h4 className="text-xs sm:text-sm font-bold text-amber-300">
+                    {isEn ? '1. Oath & Wanderer Modes · 5 Acts' : '1. Modos Oath & Wanderer · 5 Actos'}
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {isEn
+                      ? 'From Act I: The Landfall through Act III: The Siege and Act IV: The Black Bell (permanent death, Catacombs seal, Ash Herald Tier IV) to Act V Throne Hall Sudden Death—crowning Oath squads as King, Captain, Colonel & Sergeant or 1 Wanderer victor.'
+                      : 'Desde el Acto I (The Landfall) hasta el Acto IV (Black Bell: fin de respawns y sello de catacumbas) y el Acto V en el Salón del Trono—coronando al equipo ganador en Oath Mode (King, Captain, Colonel, Sergeant) o a 1 sobreviviente en Wanderer.'}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-slate-950/75 border border-orange-500/25 p-4 space-y-2">
+                  <h4 className="text-xs sm:text-sm font-bold text-orange-300">
+                    {isEn ? '2. Decoupled Mastery & Zero P2W' : '2. Maestría Desacoplada & Cero P2W'}
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {isEn
+                      ? '3 separate axes (Attack Type, Defense Level, Standalone Weapon Mastery) plus 8 magic-scaled Ether Seals. All 90 launch skins swap visual meshes & Niagara VFX only—canonical hitboxes, 1.60x Riposte parry frames, and MM_Index lobbies stay strictly fair.'
+                      : '3 ejes independientes (Attack Type, Defense Level y Weapon Mastery) y 8 Sellos de Éter. Las 90 skins solo cambian mallas/Niagara mientras hitboxes, ventanas de Parry/Riposte (1.60x) y el matchmaking MM_Index garantizan Cero Pay-to-Win.'}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-slate-950/75 border border-purple-500/25 p-4 space-y-2">
+                  <h4 className="text-xs sm:text-sm font-bold text-purple-300">
+                    {isEn ? '3. 4 Biomes, 4-Season Storms & UE5' : '3. 4 Biomas, Clima Estacional & UE5'}
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {isEn
+                      ? 'The Citadel, Catacombs of the Nameless King, Miasma Marshes, and Forest of Spires shift across 3-month storms (Toxic Miasma, Glacial Ice, Scorching Heat) with zero map geometry rebuilds, backed by 50–80m Replication Graph and anti-ESP occlusion culling.'
+                      : 'Ciudadela, Catacumbas del Rey Sin Nombre, Pantanos Miasma y Bosque de Agujas rotan entre tormentas de 3 meses (Gas Miasma, Tormenta Glacial y Ola de Calor) sin reconstruir geometría, sobre UE5 Replication Graph (50–80m) y anti-ESP.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* DIMPZ GAMES STUDIO LINEUP: Conveyor Realms · Fish Feeder 3D · Goblins Castle */}
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                  <Gamepad2 className="w-5 h-5 text-cyan-400" />
+                  <span>
+                    {isEn
+                      ? 'Dimpz Games Titles: Playable 3D WebGL & Unreal Engine Lineup'
+                      : 'Catálogo Dimpz Games: Títulos WebGL Jugables & Prototipos Unreal Engine'}
+                  </span>
+                </h3>
+                <span className="text-xs text-slate-400 font-mono">
+                  Conveyor Realms · Fish Feeder 3D · Goblins Castle
                 </span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-1">
-                {isEn
-                  ? 'Gameplay systems shared across Conveyor Realms and Fish Feeder to balance arcade accessibility with tactical strategy.'
-                  : 'Sistemas compartidos entre Conveyor Realms y Fish Feeder para equilibrar accesibilidad arcade con estrategia táctica.'}
-              </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* 1. Conveyor Realms */}
+                <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/35 overflow-hidden flex flex-col justify-between shadow-xl hover:border-cyan-400 transition-all">
+                  <div>
+                    <div className="relative aspect-video bg-slate-950">
+                      <video
+                        src="/assets/videos/conveyor-realms-gameplay.mp4"
+                        poster={realGameScreenshot}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                        preload="metadata"
+                        className="w-full h-full object-contain bg-slate-950"
+                      />
+                      <span className="absolute top-2.5 left-2.5 text-[10px] font-mono font-bold bg-cyan-500 text-slate-950 px-2 py-0.5 rounded shadow pointer-events-none">
+                        Three.js · WebGL
+                      </span>
+                    </div>
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-base font-black text-white">Conveyor Realms</h4>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+                          {isEn ? 'Playable Live' : 'Jugable'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        {isEn
+                          ? '3D spatial puzzle-action engine with autonomous perimeter runners, orthogonal conveyor tracks, 3-tier tactical wildcards, 9 procedural WebGL biomes, 5-heart regeneration economy, and Supabase cloud leaderboards.'
+                          : 'Motor 3D de puzzle-acción con runners autónomos, pistas ortogonales, comodines de 3 tiers, 9 biomas procedurales WebGL, economía de 5 corazones y rankings globales en Supabase.'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5 pt-2 flex items-center gap-2 border-t border-slate-800/80">
+                    {onSwitchToGame && (
+                      <button
+                        type="button"
+                        onClick={onSwitchToGame}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-black text-xs transition-all cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-slate-950" />
+                        <span>{isEn ? 'Play Now' : 'Jugar'}</span>
+                      </button>
+                    )}
+                    {conveyorProject && (
+                      <button
+                        type="button"
+                        onClick={() => openProjectModal(conveyorProject)}
+                        className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 cursor-pointer"
+                      >
+                        {isEn ? 'Specs' : 'Ficha'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* 2. Fish Feeder 3D */}
+                <div className="rounded-2xl bg-slate-900/90 border border-teal-500/35 overflow-hidden flex flex-col justify-between shadow-xl hover:border-teal-400 transition-all">
+                  <div>
+                    <div className="relative aspect-video bg-slate-950">
+                      <video
+                        src="/assets/videos/fish-feeder-gameplay.mp4"
+                        poster="/assets/worlds/coral_cove.jpg"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                        preload="metadata"
+                        className="w-full h-full object-contain bg-slate-950"
+                      />
+                      <span className="absolute top-2.5 left-2.5 text-[10px] font-mono font-bold bg-teal-400 text-slate-950 px-2 py-0.5 rounded shadow pointer-events-none">
+                        Coral Cove · Fauna 3D
+                      </span>
+                    </div>
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-base font-black text-white">Fish Feeder 3D</h4>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">
+                          {isEn ? 'Playable Live' : 'Jugable'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        {isEn
+                          ? 'Marine 3D edition featuring 8 procedurally sculpted swimming fish species, 3-layer iridescent pearl bubble shields, chain bombs, ocean power-ups, and Web Audio underwater sound synthesis.'
+                          : 'Edición marina 3D con 8 especies de peces procedurales animadas por nado sinusoidal, perlas iridiscentes con escudos de 3 capas, comodines oceánicos y síntesis de audio submarina.'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5 pt-2 flex items-center gap-2 border-t border-slate-800/80">
+                    {onSwitchToFishFeeder && (
+                      <button
+                        type="button"
+                        onClick={onSwitchToFishFeeder}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 hover:from-teal-300 hover:to-cyan-300 text-slate-950 font-black text-xs transition-all cursor-pointer"
+                      >
+                        <Fish className="w-3.5 h-3.5 text-slate-950" />
+                        <span>{isEn ? 'Play Now' : 'Jugar'}</span>
+                      </button>
+                    )}
+                    {fishProject && (
+                      <button
+                        type="button"
+                        onClick={() => openProjectModal(fishProject)}
+                        className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 cursor-pointer"
+                      >
+                        {isEn ? 'Specs' : 'Ficha'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* 3. Goblins Castle */}
+                <div className="rounded-2xl bg-slate-900/90 border border-indigo-500/35 overflow-hidden flex flex-col justify-between shadow-xl hover:border-indigo-400 transition-all">
+                  <div>
+                    <div className="relative aspect-video bg-slate-950">
+                      <video
+                        src="/portfolio_assets/goblins-castle-topdown-prototype.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                        preload="metadata"
+                        className="w-full h-full object-contain bg-slate-950"
+                      />
+                      <span className="absolute top-2.5 left-2.5 text-[10px] font-mono font-bold bg-indigo-400 text-slate-950 px-2 py-0.5 rounded shadow pointer-events-none">
+                        UE · Action-RPG Dungeon
+                      </span>
+                    </div>
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-base font-black text-white">Goblins Castle</h4>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-mono">
+                          UE Action-RPG · 2022
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        {isEn
+                          ? 'Dark medieval third-person Action-RPG in Unreal Engine featuring sword-wielding combat inside torchlit stone dungeon halls, live Health/Mana HUD bars, XP leveling progression, and enemy wave objectives.'
+                          : 'RPG de acción dark medieval en tercera persona en Unreal Engine con combate a espada por corredores con antorchas, barras HUD de Salud/Maná, subida de nivel por experiencia y oleadas de enemigos.'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5 pt-2 flex items-center gap-2 border-t border-slate-800/80">
+                    {goblinsProject && (
+                      <button
+                        type="button"
+                        onClick={() => openProjectModal(goblinsProject)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-black text-xs transition-all cursor-pointer"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5 text-slate-950" />
+                        <span>{isEn ? 'Watch & Inspect Specs' : 'Ver Captura & Ficha'}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Pillar 1 */}
-              <div className="rounded-2xl bg-slate-900/90 border border-cyan-500/30 p-5 sm:p-6 space-y-4 flex flex-col justify-between hover:border-cyan-400/60 transition-colors">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center justify-center">
-                    <Gamepad2 className="w-5 h-5" />
-                  </div>
-                  <h4 className="text-sm sm:text-base font-bold text-white">
-                    {isEn ? '1. Core Mechanics & 3D Conveyor Engine' : '1. Mecánicas Creadas & Motor de Cintas'}
-                  </h4>
-                  <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-cyan-300 font-semibold">{isEn ? '3D Runners & Swimming Fish:' : 'Runners 3D & Peces Animados:'}</strong>{' '}
-                        {isEn
-                          ? 'Autonomous entities travel synchronized perimeter loops around floating boards.'
-                          : 'Entidades autónomas que recorren pistas perimetrales sincronizadas alrededor del tablero.'}
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-cyan-300 font-semibold">{isEn ? 'Perimeter Exposure Logic:' : 'Algoritmo de Exposición Perimetral:'}</strong>{' '}
-                        {isEn
-                          ? 'Only unblocked outer-edge tiles/pearls can be absorbed, forcing sequential peeling.'
-                          : 'Solo baldosas o perlas sin bloqueo frontal pueden absorberse, exigiendo planeación.'}
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-cyan-300 font-semibold">{isEn ? '3-Tier Tactical Wildcards:' : 'Comodines en 3 Tiers:'}</strong>{' '}
-                        {isEn
-                          ? 'Evolving wildcards and special explosive bombs/pearls with strict 1-use tactical trade-offs.'
-                          : 'Comodines evolutivos y tiles/perlas explosivas especiales con equilibrio táctico de riesgo.'}
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="pt-3 border-t border-slate-800 text-[11px] text-cyan-300/80 font-mono">
-                  Three.js Matrix Transforms • Raycasting
-                </div>
-              </div>
-
-              {/* Pillar 2 */}
-              <div className="rounded-2xl bg-slate-900/90 border border-amber-500/30 p-5 sm:p-6 space-y-4 flex flex-col justify-between hover:border-amber-400/60 transition-colors">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center">
-                    <Award className="w-5 h-5" />
-                  </div>
-                  <h4 className="text-sm sm:text-base font-bold text-white">
-                    {isEn ? '2. Experience (XP) & Cloud Leaderboards' : '2. Sistema de Experiencia (XP) & Nube'}
-                  </h4>
-                  <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-amber-300 font-semibold">{isEn ? 'Streak Bonus Multipliers:' : 'Multiplicadores de Racha:'}</strong>{' '}
-                        {isEn
-                          ? 'Consecutive absorptions scale combo multipliers up to 5x XP.'
-                          : 'Absorciones consecutivas acumulan multiplicadores dinámicos de hasta 5x XP.'}
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-amber-300 font-semibold">{isEn ? 'Automatic Level-Pass Save:' : 'Autoguardado Instantáneo:'}</strong>{' '}
-                        {isEn
-                          ? 'Zero manual save buttons; progression persists locally while highscores sync to Supabase.'
-                          : 'Cero botones de guardado; la frontera y estrellas se guardan al instante junto al récord en Supabase.'}
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-amber-300 font-semibold">{isEn ? '3-Star Mastery Pop-Ups:' : 'Pop-Ups de 3 Estrellas:'}</strong>{' '}
-                        {isEn
-                          ? 'Dedicated illustrated Victory and Loss pop-ups tailored per edition.'
-                          : 'Pop-ups dedicados con estrellas alineadas para Victoria y Derrota en cada edición.'}
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="pt-3 border-t border-slate-800 text-[11px] text-amber-300/80 font-mono">
-                  Dynamic Scoring • Supabase SQL Sync
-                </div>
-              </div>
-
-              {/* Pillar 3 */}
-              <div className="rounded-2xl bg-slate-900/90 border border-rose-500/30 p-5 sm:p-6 space-y-4 flex flex-col justify-between hover:border-rose-400/60 transition-colors">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center justify-center">
-                    <Heart className="w-5 h-5 fill-rose-500 text-rose-500" />
-                  </div>
-                  <h4 className="text-sm sm:text-base font-bold text-white">
-                    {isEn ? '3. Life & Death System (Health & Stakes)' : '3. Sistema de Vida y Muerte (Health & Stakes)'}
-                  </h4>
-                  <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-rose-300 font-semibold">{isEn ? 'Queue Saturation Penalty:' : 'Daño por Saturación de Cola:'}</strong>{' '}
-                        {isEn
-                          ? 'Overflowing the 5-slot buffer triggers critical loss and sad black tile / pearl states.'
-                          : 'Desbordar la cola de 5 ranuras provoca derrota y muestra los pop-ups de fichas/peces perdidos.'}
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-rose-300 font-semibold">{isEn ? '20-Min Background Regen:' : 'Regeneración Asíncrona:'}</strong>{' '}
-                        {isEn
-                          ? 'Real-time clock restores hearts automatically via localStorage timestamps.'
-                          : 'Reloj en segundo plano que regenera corazones automáticamente por timestamp.'}
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400 mt-1.5 shrink-0" />
-                      <span>
-                        <strong className="text-rose-300 font-semibold">{isEn ? 'Landscape Mobile Rewarded Ads:' : 'Anuncios Landscape In-Game:'}</strong>{' '}
-                        {isEn
-                          ? 'Interactive widescreen smartphone frame previews with version-specific gameplay videos.'
-                          : 'Preview en teléfono horizontal (landscape) con video propio para Fish Feeder y Tile Absorber.'}
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="pt-3 border-t border-slate-800 text-[11px] text-rose-300/80 font-mono">
-                  Async Life Timer • Landscape Ad Preview
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        );
+      })()}
 
       {/* Category Filter Controls */}
-      <div className="flex items-center justify-between flex-wrap gap-3 border-b border-slate-200 pb-3">
+      <div className="flex items-center justify-between flex-wrap gap-3 border-b border-slate-800 pb-3">
         <div className="flex items-center gap-1.5 overflow-x-auto py-1 text-xs">
           {categories.map((cat) => {
             const Icon = cat.icon;
@@ -2201,37 +1861,33 @@ export function PortfolioView({
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all shrink-0 ${
                   active
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 bg-white border border-slate-200'
+                    ? 'bg-sky-500 text-slate-950 shadow-md font-bold'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800 bg-slate-900 border border-slate-800'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? 'text-sky-400' : 'text-slate-500'}`} />
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-slate-950' : 'text-sky-400'}`} />
                 <span>{cat.label}</span>
               </button>
             );
           })}
         </div>
 
-        <span className="text-xs text-slate-500 font-medium">
+        <span className="text-xs text-slate-400 font-medium">
           {isEn ? (
-            <>
-              Showing <strong>{filteredProjects.length}</strong> project showcases
-            </>
+            <>Showing <strong className="text-white">{filteredProjects.length}</strong> project showcases</>
           ) : (
-            <>
-              Mostrando <strong>{filteredProjects.length}</strong> showcases
-            </>
+            <>Mostrando <strong className="text-white">{filteredProjects.length}</strong> proyectos</>
           )}
         </span>
       </div>
 
-      {/* Showcases Projects Grid */}
+      {/* Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredProjects.map((project) => {
           const title = project.title[language] || project.title.en;
+          const subtitle = project.subtitle[language] || project.subtitle.en;
           const categoryLabel = project.categoryLabel[language] || project.categoryLabel.en;
           const description = project.description[language] || project.description.en;
-          const palette = THEME_PALETTES[project.theme];
 
           const isAaa = project.workClassification === 'aaa-studio';
           const isPersonalRnd = project.workClassification === 'personal-rnd';
@@ -2239,253 +1895,227 @@ export function PortfolioView({
           const isProprietary = project.workClassification === 'proprietary-platform';
 
           const badgeLabel = isAaa
-            ? isEn
-              ? 'AAA Studio (NDA)'
-              : 'Estudio AAA (NDA)'
+            ? (isEn ? 'AAA Studio (NDA)' : 'Estudio AAA (NDA)')
             : isPersonalRnd
-            ? isEn
-              ? 'Personal R&D'
-              : 'I+D Personal'
+            ? (isEn ? 'Personal R&D' : 'I+D Personal')
             : isProprietary
-            ? isEn
-              ? 'Proprietary SaaS'
-              : 'Plataforma Propia'
-            : isEn
-            ? 'Enterprise (NDA)'
-            : 'Corporativo (NDA)';
+            ? (isEn ? 'Proprietary Platform' : 'Plataforma Propia')
+            : (isEn ? 'Enterprise (NDA)' : 'Corporativo (NDA)');
 
-          const mediaBadgeText =
-            project.youtubeId && project.mediaSrc
-              ? isEn
-                ? 'HD Video + Broadcast'
-                : 'Video + Oficial'
-              : project.youtubeId
-              ? isEn
-                ? 'Official Broadcast'
-                : 'Transmisión Oficial'
+          const mediaBadgeText = project.youtubeId
+            ? isPersonalRnd
+              ? (isEn ? 'AI Video Production (YouTube)' : 'Video IA (YouTube)')
+              : (isEn ? 'Official Gameplay Broadcast' : 'Transmisión Oficial AAA')
             : isProprietary
-            ? isEn
-              ? 'Live SaaS'
-              : 'SaaS en Vivo'
-            : project.mediaType === 'video' && project.mediaSrc
-            ? isEn
-              ? 'HD Video Capture'
-              : 'Video Directo'
-            : project.mediaType === 'image'
-            ? isEn
-              ? 'Gallery & Art'
-              : 'Galería Visual'
-            : isEn
-            ? 'Drive Archive'
-            : 'Archivo Drive';
-
-          const isHovered = hoveredCardId === project.id;
-          const hasPlayableLocalVideo = project.mediaType === 'video' && Boolean(project.mediaSrc) && !videoErrors[project.id];
-          const hasGallery = Boolean(project.galleryImages && project.galleryImages.length > 0);
-
-          if (project.id === 'the-last-relic-oathbreaker' && !IS_GDD_PUBLICLY_RELEASED) {
-            return (
-              <div
-                key={project.id}
-                className="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden"
-              >
-                <div className="relative aspect-video bg-slate-950 overflow-hidden">
-                  <img
-                    src={project.thumbnailSrc || project.mediaSrc}
-                    alt={isEn ? 'Upcoming Project Thumbnail' : 'Miniatura de Próximo Proyecto'}
-                    className="w-full h-full object-cover opacity-80"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/20 flex flex-col items-center justify-center p-4 text-center">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-                      Coming Soon
-                    </span>
-                  </div>
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-center items-center text-center space-y-1.5">
-                  <h3 className="text-base font-bold text-slate-900">Coming Soon</h3>
-                  <p className="text-xs text-slate-500">
-                    {isEn ? 'Unannounced 3D Project · In Registration' : 'Proyecto 3D en Registro · Próximamente'}
-                  </p>
-                </div>
-              </div>
-            );
-          }
+            ? (isEn ? 'Live Production SaaS' : 'Producción en Vivo (SaaS)')
+            : project.mediaSrc
+            ? (isEn ? "Isaac's Screen Recording" : 'Grabación de Pantalla (Isaac)')
+            : (isEn ? 'Project Showcase' : 'Muestra del Proyecto');
 
           return (
             <div
               key={project.id}
-              onMouseEnter={() => setHoveredCardId(project.id)}
-              onMouseLeave={() => setHoveredCardId(null)}
-              className={`group bg-white rounded-2xl border shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden ${palette.cardBorder}`}
+              className="group bg-slate-900/95 rounded-2xl border border-slate-800 hover:border-sky-500/70 shadow-lg hover:shadow-sky-950/30 transition-all duration-300 flex flex-col overflow-hidden"
             >
-              {/* Themed top accent bar */}
-              <div className={`h-1.5 w-full bg-gradient-to-r ${palette.cardAccentTop}`} />
-
-              {/* Project Media Thumbnail & Hover Video Preview */}
-              <div
-                className="relative aspect-video bg-slate-950 flex items-center justify-center overflow-hidden cursor-pointer"
-                onClick={() => openProjectModal(project, 'primary', 0)}
-              >
+              {/* Project Media Preview Area */}
+              <div className="relative aspect-video bg-slate-950 flex items-center justify-center overflow-hidden">
                 {project.mediaType === 'video' && (project.mediaSrc || project.youtubeId) ? (
-                  <div className="w-full h-full relative bg-slate-950">
-                    {/* Always-crisp thumbnail layer */}
-                    {project.thumbnailSrc && (
-                      <img
-                        src={project.thumbnailSrc}
-                        alt={title}
-                        className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
-                          hasPlayableLocalVideo && isHovered ? 'opacity-0' : 'opacity-90 group-hover:opacity-100'
-                        }`}
-                        onError={(e) => {
-                          if (project.youtubeId && !e.currentTarget.src.includes('hqdefault')) {
-                            e.currentTarget.src = `https://img.youtube.com/vi/${project.youtubeId}/hqdefault.jpg`;
-                          }
-                        }}
-                      />
-                    )}
-
-                    {/* Hover auto-playing preview for local MP4s */}
-                    {hasPlayableLocalVideo && (isHovered || !project.thumbnailSrc) && (
+                  <div
+                    className="w-full h-full relative cursor-pointer bg-slate-950"
+                    onClick={() => openProjectModal(project)}
+                  >
+                    {project.mediaSrc && !videoErrors[project.id] ? (
                       <video
-                        src={project.mediaSrc}
-                        poster={project.thumbnailSrc}
+                        src={encodeURI(project.mediaSrc)}
                         autoPlay
                         muted
                         playsInline
                         loop
                         preload="metadata"
                         onError={() => setVideoErrors((prev) => ({ ...prev, [project.id]: true }))}
-                        className="absolute inset-0 w-full h-full object-cover"
+                        className="w-full h-full object-contain bg-slate-950 opacity-90 group-hover:opacity-100 transition-opacity"
                       />
+                    ) : project.youtubeId ? (
+                      <div className="w-full h-full relative overflow-hidden">
+                        <img
+                          src={project.thumbnailSrc || `https://img.youtube.com/vi/${project.youtubeId}/hqdefault.jpg`}
+                          alt={title}
+                          className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity"
+                          onError={(e) => {
+                            if (project.youtubeId && !e.currentTarget.src.includes('hqdefault')) {
+                              e.currentTarget.src = `https://img.youtube.com/vi/${project.youtubeId}/hqdefault.jpg`;
+                            }
+                          }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-4 text-center">
+                        <div className="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 mb-2">
+                          <Film className="w-5 h-5" />
+                        </div>
+                        <span className="text-white text-xs font-bold line-clamp-1">{title}</span>
+                        <span className="text-sky-300 text-[10px] font-mono mt-0.5 line-clamp-1">
+                          {project.mediaSrc ? project.mediaSrc.split('/').pop() : project.engine}
+                        </span>
+                      </div>
                     )}
 
-                    {/* Center Play Button Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent pointer-events-none" />
+                    {/* Classification overlay pill */}
+                    <div
+                      className={`absolute top-2.5 left-3 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider shadow ${
+                        isAaa
+                          ? 'bg-amber-500 text-slate-950'
+                          : isPersonalRnd
+                          ? 'bg-sky-500 text-slate-950'
+                          : isProprietary
+                          ? 'bg-cyan-400 text-slate-950'
+                          : 'bg-emerald-500 text-slate-950'
+                      }`}
+                    >
+                      {isAaa && <Trophy className="w-3 h-3" />}
+                      {isPersonalRnd && <Monitor className="w-3 h-3" />}
+                      {isProprietary && <Globe className="w-3 h-3" />}
+                      {isEnterprise && <Building2 className="w-3 h-3" />}
+                      <span>{mediaBadgeText}</span>
+                    </div>
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <div
-                        className={`w-12 h-12 rounded-full text-slate-950 flex items-center justify-center shadow-xl transition-transform duration-300 group-hover:scale-110 ${palette.badgeBg}`}
-                      >
-                        <Play className="w-5 h-5 ml-0.5 fill-current" />
+                      <div className="w-12 h-12 rounded-full bg-sky-600/90 text-white flex items-center justify-center shadow-lg group-hover:bg-sky-500 group-hover:scale-110 transition-all">
+                        <Play className="w-5 h-5 ml-0.5" />
                       </div>
                     </div>
+                    <span className="absolute bottom-2.5 left-3 text-[11px] font-medium text-white/90 bg-slate-900/80 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 pointer-events-none">
+                      <Film className="w-3 h-3 text-sky-400" />
+                      <span>
+                        {project.youtubeId
+                          ? isPersonalRnd
+                            ? (isEn ? 'Watch AI Video on YouTube' : 'Ver Video IA en YouTube')
+                            : (isEn ? 'Watch Official Video' : 'Ver Transmisión Oficial')
+                          : (isEn ? 'Watch Screen Recording' : 'Ver Grabación de Pantalla')}
+                      </span>
+                    </span>
                   </div>
-                ) : project.mediaType === 'image' && (project.mediaSrc || project.thumbnailSrc) ? (
-                  <div className="w-full h-full relative bg-slate-950 overflow-hidden">
+                ) : project.mediaType === 'image' && project.mediaSrc ? (
+                  <div
+                    className="w-full h-full relative cursor-pointer group-hover:scale-105 transition-transform duration-500 bg-slate-950 flex items-center justify-center overflow-hidden"
+                    onClick={() => openProjectModal(project)}
+                  >
                     <img
-                      src={project.mediaSrc || project.thumbnailSrc}
+                      src={project.mediaSrc}
                       alt={title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
+                    <div
+                      className={`absolute top-2.5 left-3 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider shadow ${
+                        isProprietary
+                          ? 'bg-cyan-400 text-slate-950'
+                          : isEnterprise
+                          ? 'bg-emerald-500 text-slate-950'
+                          : 'bg-pink-500 text-slate-950'
+                      }`}
+                    >
+                      {isProprietary || isEnterprise ? <Globe className="w-3 h-3" /> : <Sparkles className="w-3 h-3" />}
+                      <span>
+                        {isProprietary
+                          ? isEn
+                            ? 'Live Production SaaS'
+                            : 'Plataforma en Vivo (SaaS)'
+                          : isEnterprise
+                          ? isEn
+                            ? 'Live Platform UI'
+                            : 'Interfaz en Vivo'
+                          : isEn
+                          ? 'Visual Art'
+                          : 'Arte Visual'}
+                      </span>
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none" />
+                    <span className="absolute bottom-2.5 left-3 text-[11px] font-medium text-white/90 bg-slate-900/80 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 pointer-events-none">
+                      <ExternalLink className="w-3 h-3 text-sky-400" />
+                      <span>{isEn ? 'View Platform Showcase' : 'Ver Interfaz & Detalles'}</span>
+                    </span>
                   </div>
                 ) : (
-                  <div className={`w-full h-full relative flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950`}>
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-2.5 shadow-lg ${palette.badgeBg}`}>
-                      <FolderOpen className="w-6 h-6" />
-                    </div>
-                    <h4 className="text-white font-bold text-sm line-clamp-1">{title}</h4>
-                    <p className="text-[11px] text-slate-300 mt-1 line-clamp-1">{project.engine}</p>
-                    <span className="mt-2.5 text-[11px] font-semibold text-sky-300 underline decoration-sky-400">
-                      {isEn ? 'Explore Specs & Drive Link' : 'Explorar Ficha y Enlace Drive'}
+                  <div
+                    className="w-full h-full relative flex flex-col items-center justify-center p-6 text-center cursor-pointer bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900"
+                    onClick={() => openProjectModal(project)}
+                  >
+                    {isAaa ? (
+                      <Trophy className="w-12 h-12 text-amber-400 mb-2 animate-bounce" />
+                    ) : (
+                      <Globe className="w-12 h-12 text-sky-400 mb-2" />
+                    )}
+                    <h3 className="text-white font-bold text-sm">{title}</h3>
+                    <p className="text-xs text-slate-300 mt-1">{project.engine}</p>
+                    <span className="mt-3 text-[11px] font-semibold text-sky-300 underline decoration-sky-400">
+                      {isEn ? 'Explore Details & Verification' : 'Explorar Detalles y Créditos'}
                     </span>
                   </div>
                 )}
 
-                {/* Top-Left Media Badge */}
-                <div
-                  className={`absolute top-2.5 left-2.5 z-10 flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider shadow ${palette.badgeBg}`}
-                >
-                  {isAaa && <Trophy className="w-3 h-3" />}
-                  {isPersonalRnd && !isAaa && (project.id === 'fish-feeder-3d' ? <Fish className="w-3 h-3" /> : <Monitor className="w-3 h-3" />)}
-                  {isProprietary && <Globe className="w-3 h-3" />}
-                  {isEnterprise && <Building2 className="w-3 h-3" />}
-                  <span>{mediaBadgeText}</span>
-                </div>
-
-                {/* Top-Right Engine Pill */}
+                {/* Engine Badge on top-right */}
                 <div className="absolute top-2.5 right-2.5 z-10">
                   <span className="text-[10px] font-bold text-white bg-slate-900/90 backdrop-blur-xs px-2 py-1 rounded-md border border-slate-700/80">
                     {project.engine}
                   </span>
                 </div>
-
-                {/* Bottom Strip: Theme Label + Gallery / Pop-Ups Count */}
-                <div className="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between gap-2 pointer-events-none">
-                  <span className="text-[10px] font-semibold text-white/95 bg-slate-900/85 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 border border-white/10">
-                    <Palette className="w-3 h-3 text-sky-300" />
-                    <span>{palette.label[language] || palette.label.en}</span>
-                  </span>
-
-                  {hasGallery && (
-                    <span className="text-[10px] font-bold text-amber-200 bg-slate-900/85 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 border border-amber-400/30">
-                      <Images className="w-3 h-3" />
-                      <span>
-                        {project.galleryImages!.length} {isEn ? 'Visuals' : 'Miniaturas'}
-                      </span>
-                    </span>
-                  )}
-                </div>
               </div>
 
-              {/* Project Card Body */}
+              {/* Project Content */}
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`font-semibold ${palette.pillText}`}>{categoryLabel}</span>
-                      <span className="text-slate-300">•</span>
-                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${palette.badgeText}`}>
+                      <span className="font-semibold text-sky-400">{categoryLabel}</span>
+                      <span className="text-slate-600">•</span>
+                      <span
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                          isAaa
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                            : isPersonalRnd
+                            ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                            : isProprietary
+                            ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                        }`}
+                      >
                         {isAaa && <ShieldCheck className="w-2.5 h-2.5" />}
                         {isPersonalRnd && <Monitor className="w-2.5 h-2.5" />}
-                        {isEnterprise && <Building2 className="w-2.5 h-2.5" />}
                         {isProprietary && <Globe className="w-2.5 h-2.5" />}
+                        {isEnterprise && <Building2 className="w-2.5 h-2.5" />}
                         <span>{badgeLabel}</span>
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] text-slate-400">{project.year}</span>
+                    <span className="font-mono text-slate-400">{project.year}</span>
                   </div>
 
                   <h3
-                    onClick={() => openProjectModal(project, 'primary', 0)}
-                    className={`text-base font-bold text-slate-900 transition-colors cursor-pointer leading-snug ${palette.ctaText}`}
+                    onClick={() => openProjectModal(project)}
+                    className="text-base font-bold text-white group-hover:text-sky-400 transition-colors cursor-pointer leading-snug"
                   >
                     {title}
                   </h3>
 
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">{description}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">
+                    {description}
+                  </p>
 
-                  {/* Mini Clickable Thumbnail Strip inside Card when Gallery Exists */}
-                  {hasGallery && (
-                    <div className="flex items-center gap-1.5 pt-1 overflow-x-auto">
-                      {project.galleryImages!.slice(0, 4).map((g, gIdx) => (
-                        <button
-                          key={gIdx}
-                          type="button"
-                          onClick={() => openProjectModal(project, 'gallery', gIdx)}
-                          className="relative w-12 h-8 rounded-md overflow-hidden border border-slate-200 hover:border-sky-500 shrink-0 transition-transform hover:scale-105"
-                          title={g.caption?.[language] || g.caption?.en || `Thumbnail ${gIdx + 1}`}
-                        >
-                          <img src={g.src} alt={`Thumb ${gIdx + 1}`} className="w-full h-full object-cover" />
-                        </button>
-                      ))}
-                      {project.galleryImages!.length > 4 && (
-                        <button
-                          type="button"
-                          onClick={() => openProjectModal(project, 'gallery', 4)}
-                          className="h-8 px-2 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 shrink-0 border border-slate-200"
-                        >
-                          +{project.galleryImages!.length - 4}
-                        </button>
-                      )}
-                    </div>
+                  {project.mediaNote && (
+                    <p className="text-[11px] text-slate-400 italic border-l-2 pl-2 border-slate-700 leading-normal line-clamp-3">
+                      {project.mediaNote[language] || project.mediaNote.en}
+                    </p>
                   )}
                 </div>
 
-                {/* Tech Stack & Footer Links */}
-                <div className="space-y-3 pt-2 border-t border-slate-100">
+                {/* Tech Stack Pills */}
+                <div className="space-y-3 pt-2 border-t border-slate-800">
                   <div className="flex flex-wrap gap-1.5">
                     {project.techStack.slice(0, 4).map((tech, idx) => (
-                      <span key={idx} className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${palette.pillBg}`}>
+                      <span
+                        key={idx}
+                        className="text-[10px] bg-slate-800 text-slate-200 border border-slate-700/70 font-medium px-2 py-0.5 rounded-md"
+                      >
                         {tech}
                       </span>
                     ))}
@@ -2499,52 +2129,24 @@ export function PortfolioView({
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={() => openProjectModal(project, 'primary', 0)}
-                      className={`text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer ${palette.ctaText}`}
+                      onClick={() => openProjectModal(project)}
+                      className="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors"
                     >
-                      <span>
-                        {project.id === 'the-last-relic-oathbreaker'
-                          ? isEn
-                            ? 'Read Full GDD & Pitch Deck'
-                            : 'Leer GDD y Pitch Deck'
-                          : isEn
-                          ? 'Open Pop-Up Showcase'
-                          : 'Abrir Showcase & Video'}
-                      </span>
+                      <span>{isEn ? 'View Showcase' : 'Ver Detalles'}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
 
-                    <div className="flex items-center gap-2">
-                      {project.id === 'tile-absorber-3d' && onSwitchToGame && (
-                        <button
-                          type="button"
-                          onClick={onSwitchToGame}
-                          className="text-[11px] font-bold px-2 py-1 rounded-lg bg-cyan-50 text-cyan-700 hover:bg-cyan-100 border border-cyan-200 transition-colors"
-                        >
-                          {isEn ? 'Play' : 'Jugar'}
-                        </button>
-                      )}
-                      {project.id === 'fish-feeder-3d' && onSwitchToFishFeeder && (
-                        <button
-                          type="button"
-                          onClick={onSwitchToFishFeeder}
-                          className="text-[11px] font-bold px-2 py-1 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition-colors"
-                        >
-                          {isEn ? 'Play' : 'Jugar'}
-                        </button>
-                      )}
-                      {project.externalUrl && (
-                        <a
-                          href={project.externalUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors"
-                        >
-                          <span>{isEn ? 'Link' : 'Enlace'}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
+                    {project.externalUrl && (
+                      <a
+                        href={project.externalUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
+                      >
+                        <span>{isEn ? 'External' : 'Enlace'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
@@ -2554,14 +2156,14 @@ export function PortfolioView({
       </div>
 
       {/* Callout to CV and About Me */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+      <section className="bg-slate-900/95 rounded-2xl border border-slate-800 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
         <div className="space-y-1 text-center md:text-left">
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+          <h2 className="text-lg sm:text-xl font-bold text-white">
             {isEn
               ? 'Need the comprehensive Curriculum Vitae or Personal Bio?'
               : '¿Deseas ver el Currículum Vitae completo o la historia personal?'}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
+          <p className="text-xs sm:text-sm text-slate-300">
             {isEn
               ? "Explore Isaac's detailed experience timeline, education, 2-page print-ready PDF export, or read his story and passions in the About Me section."
               : 'Explora la trayectoria profesional detallada, educación, exportación a PDF de 2 páginas o conoce sus motivaciones y pasiones en la sección Sobre Mí.'}
@@ -2572,52 +2174,73 @@ export function PortfolioView({
           <button
             type="button"
             onClick={onSwitchToCv}
-            className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md transition-all hover:scale-105"
+            className="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs shadow-md transition-all hover:scale-105"
           >
             {isEn ? 'Go to CV / Resume' : 'Ver Currículum Vitae'}
           </button>
           <button
             type="button"
             onClick={onSwitchToAbout}
-            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition-all hover:scale-105"
+            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-bold text-xs shadow-md transition-all hover:scale-105"
           >
             {isEn ? 'Read About Me' : 'Leer Sobre Mí'}
           </button>
         </div>
       </section>
 
-      {/* Media Detail Pop-Up Modal */}
+      {/* Media Detail Modal */}
       {activeModalProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-sm animate-fade-in"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setActiveModalProject(null);
-            }
-          }}
-        >
-          <div className="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-            {/* Themed Modal Header */}
-            <div className={`px-5 py-3.5 text-white flex items-center justify-between ${modalTheme.modalHeader}`}>
-              <div className="flex items-center gap-2 flex-wrap min-w-0">
-                <span className="text-xs font-semibold text-white/90 bg-white/10 border border-white/20 px-2 py-0.5 rounded">
-                  {activeModalProject.engine}
-                </span>
-                <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded flex items-center gap-1 ${modalTheme.badgeBg}`}>
-                  {activeModalProject.workClassification === 'aaa-studio' && <Trophy className="w-3 h-3" />}
-                  {activeModalProject.workClassification === 'personal-rnd' && <Monitor className="w-3 h-3" />}
-                  {activeModalProject.workClassification === 'enterprise-client' && <Building2 className="w-3 h-3" />}
-                  {activeModalProject.workClassification === 'proprietary-platform' && <Globe className="w-3 h-3" />}
-                  <span>{modalTheme.label[language] || modalTheme.label.en}</span>
-                </span>
-                <h3 className="font-bold text-sm sm:text-base text-white truncate max-w-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in">
+          <div className="bg-slate-900 text-slate-100 w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-700/80 flex flex-col overflow-hidden">
+            {/* Modal Header */}
+            <div className="px-5 py-4 bg-slate-950 text-white flex items-start justify-between gap-4 border-b border-slate-800">
+              <div className="space-y-1.5 min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-semibold text-sky-300 bg-sky-950/80 border border-sky-800 px-2 py-0.5 rounded">
+                    {activeModalProject.engine}
+                  </span>
+                  <span
+                    className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded flex items-center gap-1 ${
+                      activeModalProject.workClassification === 'aaa-studio'
+                        ? 'bg-amber-500 text-slate-950'
+                        : activeModalProject.workClassification === 'personal-rnd'
+                        ? 'bg-sky-500 text-slate-950'
+                        : activeModalProject.workClassification === 'proprietary-platform'
+                        ? 'bg-cyan-400 text-slate-950'
+                        : 'bg-emerald-500 text-slate-950'
+                    }`}
+                  >
+                    {activeModalProject.workClassification === 'aaa-studio' && <Trophy className="w-3 h-3" />}
+                    {activeModalProject.workClassification === 'personal-rnd' && <Monitor className="w-3 h-3" />}
+                    {activeModalProject.workClassification === 'proprietary-platform' && <Globe className="w-3 h-3" />}
+                    {activeModalProject.workClassification === 'enterprise-client' && <Building2 className="w-3 h-3" />}
+                    <span>
+                      {activeModalProject.workClassification === 'aaa-studio'
+                        ? (isEn ? 'AAA Studio Work (NDA)' : 'Estudio AAA (NDA)')
+                        : activeModalProject.workClassification === 'personal-rnd'
+                        ? (isEn ? 'Personal R&D' : 'I+D Personal')
+                        : activeModalProject.workClassification === 'proprietary-platform'
+                        ? (isEn ? 'Completed Project' : 'Proyecto Terminado')
+                        : (isEn ? 'Enterprise Client (NDA)' : 'Corporativo (NDA)')}
+                    </span>
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-mono">
+                    {activeModalProject.year}
+                  </span>
+                </div>
+                <h3 className="font-black text-base sm:text-lg text-white leading-snug">
                   {activeModalProject.title[language] || activeModalProject.title.en}
                 </h3>
+                {activeModalProject.subtitle && (
+                  <p className="text-xs text-slate-300 leading-snug">
+                    {activeModalProject.subtitle[language] || activeModalProject.subtitle.en}
+                  </p>
+                )}
               </div>
               <button
                 type="button"
                 onClick={() => setActiveModalProject(null)}
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
                 aria-label={isEn ? 'Close modal' : 'Cerrar modal'}
               >
                 <X className="w-5 h-5" />
@@ -2626,165 +2249,57 @@ export function PortfolioView({
 
             {/* Modal Body */}
             <div className="overflow-y-auto p-5 sm:p-6 space-y-5">
-              {/* Media Attribution Banner */}
+              {/* Media Attribution & NDA Disclosure Note */}
               {activeModalProject.mediaNote && (
-                <div className={`p-3.5 sm:p-4 rounded-xl border flex items-start gap-3 text-xs leading-relaxed ${modalTheme.modalBanner}`}>
-                  <div className={`p-1.5 rounded-lg shrink-0 ${modalTheme.modalIconBg}`}>
-                    {activeModalProject.workClassification === 'aaa-studio' ? (
-                      <ShieldCheck className="w-4 h-4" />
-                    ) : activeModalProject.workClassification === 'enterprise-client' ? (
-                      <Building2 className="w-4 h-4" />
-                    ) : activeModalProject.workClassification === 'proprietary-platform' ? (
-                      <Globe className="w-4 h-4" />
-                    ) : (
-                      <Monitor className="w-4 h-4" />
-                    )}
+                <div
+                  className={`p-3.5 sm:p-4 rounded-xl border flex items-start gap-3 text-xs leading-relaxed ${
+                    activeModalProject.workClassification === 'aaa-studio'
+                      ? 'bg-amber-950/40 border-amber-500/35 text-amber-100'
+                      : activeModalProject.workClassification === 'personal-rnd'
+                      ? 'bg-sky-950/40 border-sky-500/35 text-sky-100'
+                      : activeModalProject.workClassification === 'proprietary-platform'
+                      ? 'bg-cyan-950/40 border-cyan-500/35 text-cyan-100'
+                      : 'bg-emerald-950/40 border-emerald-500/35 text-emerald-100'
+                  }`}
+                >
+                  <div
+                    className={`p-1.5 rounded-lg shrink-0 ${
+                      activeModalProject.workClassification === 'aaa-studio'
+                        ? 'bg-amber-500 text-slate-950'
+                        : activeModalProject.workClassification === 'personal-rnd'
+                        ? 'bg-sky-500 text-slate-950'
+                        : activeModalProject.workClassification === 'proprietary-platform'
+                        ? 'bg-cyan-400 text-slate-950'
+                        : 'bg-emerald-500 text-slate-950'
+                    }`}
+                  >
+                    {activeModalProject.workClassification === 'aaa-studio' && <ShieldCheck className="w-4 h-4" />}
+                    {activeModalProject.workClassification === 'personal-rnd' && <Monitor className="w-4 h-4" />}
+                    {activeModalProject.workClassification === 'proprietary-platform' && <Globe className="w-4 h-4" />}
+                    {activeModalProject.workClassification === 'enterprise-client' && <Building2 className="w-4 h-4" />}
                   </div>
                   <div className="space-y-0.5">
-                    <span className="font-bold block">
+                    <span className="font-bold text-white block">
                       {activeModalProject.workClassification === 'aaa-studio'
-                        ? isEn
-                          ? 'Studio NDA & Official Verification Disclosure'
-                          : 'Aviso de Confidencialidad (NDA) de Estudio y Verificación'
-                        : activeModalProject.workClassification === 'enterprise-client'
-                        ? isEn
-                          ? 'Enterprise Client Confidentiality Notice'
-                          : 'Aviso de Confidencialidad Corporativa'
+                        ? (isEn ? 'Studio NDA & Official Verification Disclosure' : 'Aviso de Confidencialidad (NDA) de Estudio y Verificación')
+                        : activeModalProject.workClassification === 'personal-rnd'
+                        ? (isEn ? "Isaac Gómez's Personal Workstation Screen Recording" : 'Grabación de Pantalla de I+D Personal de Isaac Gómez')
                         : activeModalProject.workClassification === 'proprietary-platform'
-                        ? isEn
-                          ? 'Proprietary Production Platform (orb-lite.com)'
-                          : 'Plataforma Comercial Propia (orb-lite.com)'
-                        : isEn
-                        ? "Isaac Gómez's Direct Capture & Technical R&D"
-                        : 'Captura Directa e I+D Técnico de Isaac Gómez'}
+                        ? (isEn ? 'Completed Showcase Project (Direct Production Capture)' : 'Proyecto Terminado (Captura Directa de Plataforma)')
+                        : (isEn ? 'Enterprise Client Confidentiality Notice' : 'Aviso de Confidencialidad de Cliente Corporativo')}
                     </span>
-                    <p className="opacity-90">
+                    <p className="text-slate-300">
                       {activeModalProject.mediaNote[language] || activeModalProject.mediaNote.en}
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Mode Switcher inside Pop-Up when project has BOTH video and galleryImages */}
-              {activeModalProject.mediaType === 'video' &&
-                activeModalProject.galleryImages &&
-                activeModalProject.galleryImages.length > 0 && (
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => setModalViewMode('primary')}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                          modalViewMode === 'primary'
-                            ? 'bg-slate-900 text-white shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        <Film className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'Video Player' : 'Reproductor de Video'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setModalViewMode('gallery')}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                          modalViewMode === 'gallery'
-                            ? 'bg-slate-900 text-white shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        <Images className="w-3.5 h-3.5" />
-                        <span>
-                          {isEn
-                            ? `Thumbnails & Pop-Ups (${activeModalProject.galleryImages.length})`
-                            : `Miniaturas y Pop-Ups (${activeModalProject.galleryImages.length})`}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-              {/* Primary Stage: Gallery Viewer OR Video Player OR Image */}
-              {modalViewMode === 'gallery' &&
-              activeModalProject.galleryImages &&
-              activeModalProject.galleryImages.length > 0 ? (
-                <div className="w-full bg-slate-950 rounded-xl overflow-hidden p-3 sm:p-5 space-y-4">
-                  <div className="w-full flex flex-col items-center space-y-2">
-                    <img
-                      src={
-                        (activeModalProject.galleryImages[selectedArtIndex] ||
-                          activeModalProject.galleryImages[0]).src
-                      }
-                      alt={`Gallery ${selectedArtIndex + 1}`}
-                      className="w-full max-h-[480px] object-contain rounded-lg border border-slate-800 shadow-2xl"
-                    />
-                    {(activeModalProject.galleryImages[selectedArtIndex] ||
-                      activeModalProject.galleryImages[0]).caption && (
-                      <p className="text-xs text-slate-300 text-center pt-1">
-                        {
-                          (
-                            activeModalProject.galleryImages[selectedArtIndex] ||
-                            activeModalProject.galleryImages[0]
-                          ).caption![language] ||
-                          (
-                            activeModalProject.galleryImages[selectedArtIndex] ||
-                            activeModalProject.galleryImages[0]
-                          ).caption!.en
-                        }
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Clickable Thumbnail Strip */}
-                  <div className="flex items-center justify-center flex-wrap gap-2.5 pt-1">
-                    {activeModalProject.galleryImages.map((img, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setSelectedArtIndex(idx)}
-                        className={`relative w-20 h-12 rounded-lg overflow-hidden border-2 transition-all ${
-                          selectedArtIndex === idx
-                            ? 'border-cyan-400 scale-105 shadow-lg shadow-cyan-500/30'
-                            : 'border-slate-700 opacity-70 hover:opacity-100'
-                        }`}
-                      >
-                        <img src={img.src} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : activeModalProject.mediaType === 'video' &&
-                (activeModalProject.mediaSrc || activeModalProject.youtubeId) ? (
-                <div className="space-y-2.5">
-                  {activeModalProject.youtubeId && activeModalProject.mediaSrc && (
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => setModalVideoSource('youtube')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
-                          modalVideoSource === 'youtube'
-                            ? 'bg-red-600 text-white border-red-600'
-                            : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-                        }`}
-                      >
-                        {isEn ? 'Official Broadcast (YouTube)' : 'Transmisión Oficial (YouTube)'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setModalVideoSource('local')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all ${
-                          modalVideoSource === 'local'
-                            ? 'bg-slate-900 text-white border-slate-900'
-                            : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-                        }`}
-                      >
-                        {isEn ? 'Local MP4 Recording' : 'Grabación Local MP4'}
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="w-full bg-slate-950 rounded-xl overflow-hidden shadow-inner aspect-video relative flex items-center justify-center">
-                    {activeModalProject.youtubeId &&
-                    (modalVideoSource === 'youtube' || !activeModalProject.mediaSrc) ? (
+              {/* Media Player / Viewer */}
+              {activeModalProject.mediaType === 'video' && (activeModalProject.mediaSrc || activeModalProject.youtubeId) ? (
+                <div className="space-y-2">
+                  <div className="w-full bg-slate-950 rounded-xl overflow-hidden shadow-inner aspect-video relative group flex items-center justify-center border border-slate-800">
+                    {activeModalProject.youtubeId ? (
                       <iframe
                         src={`https://www.youtube-nocookie.com/embed/${activeModalProject.youtubeId}?autoplay=1&rel=0`}
                         title={activeModalProject.title[language] || activeModalProject.title.en}
@@ -2795,70 +2310,84 @@ export function PortfolioView({
                     ) : activeModalProject.mediaSrc && !modalVideoError ? (
                       <video
                         key={activeModalProject.mediaSrc}
-                        poster={activeModalProject.thumbnailSrc}
+                        src={encodeURI(activeModalProject.mediaSrc)}
                         controls
                         autoPlay
                         muted
                         playsInline
                         preload="auto"
                         onError={() => setModalVideoError(true)}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-contain bg-slate-950"
                       >
-                        <source src={activeModalProject.mediaSrc} type="video/mp4" />
+                        <source src={encodeURI(activeModalProject.mediaSrc)} type="video/mp4" />
                         {isEn
                           ? 'Your browser does not support HTML5 video streaming.'
                           : 'Tu navegador no soporta reproducción de video HTML5.'}
                       </video>
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 flex flex-col items-center justify-center p-6 text-center space-y-3">
-                        <Film className="w-10 h-10 text-sky-400" />
-                        <p className="text-white font-bold text-sm">
-                          {activeModalProject.title[language] || activeModalProject.title.en}
+                        <div className="w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shadow-lg">
+                          <Film className="w-7 h-7" />
+                        </div>
+                        <div>
+                          <h4 className="text-white font-bold text-base">
+                            {activeModalProject.title[language] || activeModalProject.title.en}
+                          </h4>
+                          <p className="text-sky-300 text-xs font-mono mt-1">
+                            {activeModalProject.mediaSrc?.split('/').pop()}
+                          </p>
+                        </div>
+                        <p className="text-slate-300 text-xs max-w-md">
+                          {isEn
+                            ? 'Video clip indexed in Isaac Gómez Estrada portfolio archive. View direct media recordings, project files, and uncompressed footage in Google Drive.'
+                            : 'Clip de video catalogado en el portafolio de Isaac Gómez Estrada. Puedes ver el archivo multimedia, grabaciones originales y proyectos completos en Google Drive.'}
                         </p>
                         <a
-                          href={
-                            activeModalProject.externalUrl ||
-                            'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing'
-                          }
+                          href={activeModalProject.externalUrl || 'https://drive.google.com/drive/folders/1LKf87mfVzE8CNmOU7AsXl2hRKJkLWtZN?usp=sharing'}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-md transition-all hover:scale-105"
                         >
                           <FolderOpen className="w-4 h-4" />
-                          <span>{isEn ? 'Open Project in Google Drive' : 'Abrir en Google Drive'}</span>
+                          <span>{isEn ? 'Open Project in Google Drive' : 'Abrir Proyecto en Google Drive'}</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 px-1">
+                  <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400 px-1">
                     <span className="flex items-center gap-1.5">
-                      <Film className="w-3.5 h-3.5 text-sky-500" />
+                      <Film className="w-3.5 h-3.5 text-sky-400" />
                       <span>
-                        {activeModalProject.youtubeId && modalVideoSource === 'youtube'
-                          ? isEn
-                            ? 'Official broadcast presentation & gameplay stream.'
-                            : 'Transmisión oficial y presentación broadcast.'
+                        {activeModalProject.youtubeId
+                          ? activeModalProject.workClassification === 'personal-rnd'
+                            ? isEn
+                              ? 'Personal AI video production created with Gemini & Runway from author-supplied scripts, data, and picks.'
+                              : 'Producción personal de video con IA creada con Gemini y Runway a partir de guiones, datos y picks propios.'
+                            : isEn
+                            ? 'Official broadcast presentation & gameplay stream (shipped title credits on MobyGames).'
+                            : 'Transmisión oficial de jugabilidad y presentación broadcast (créditos lanzados en MobyGames).'
                           : isEn
-                          ? 'Direct MP4 capture. Unmute using player controls if needed.'
-                          : 'Captura MP4 directa. Puedes activar el audio en los controles del reproductor.'}
+                          ? "Isaac's personal screen recording (MP4). Toggle unmute in player controls for audio."
+                          : 'Grabación de pantalla personal de Isaac (MP4). Activa el sonido en la barra de control.'}
                       </span>
                     </span>
-                    {activeModalProject.youtubeId && modalVideoSource === 'youtube' ? (
+                    {activeModalProject.youtubeId ? (
                       <a
                         href={`https://www.youtube.com/watch?v=${activeModalProject.youtubeId}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-red-600 hover:text-red-700 font-bold inline-flex items-center gap-1 underline underline-offset-2"
+                        className="text-red-400 hover:text-red-300 font-bold inline-flex items-center gap-1 underline underline-offset-2"
                       >
                         <span>{isEn ? 'Watch on YouTube' : 'Ver en YouTube'}</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : activeModalProject.mediaSrc ? (
                       <a
-                        href={activeModalProject.mediaSrc}
+                        href={encodeURI(activeModalProject.mediaSrc)}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-sky-600 hover:text-sky-700 font-medium inline-flex items-center gap-1 underline underline-offset-2"
+                        className="text-sky-400 hover:text-sky-300 font-medium inline-flex items-center gap-1 underline underline-offset-2"
                       >
                         <span>{isEn ? 'Open video directly' : 'Abrir video directamente'}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -2867,87 +2396,88 @@ export function PortfolioView({
                   </div>
                 </div>
               ) : activeModalProject.mediaType === 'image' ? (
-                <div className="w-full bg-slate-950 rounded-xl overflow-hidden flex flex-col items-center justify-center p-3 sm:p-5 space-y-4">
-                  <div className="w-full rounded-lg overflow-hidden border border-slate-800 shadow-2xl bg-slate-900">
-                    <img
-                      src={
-                        activeModalProject.galleryImages && activeModalProject.galleryImages[selectedArtIndex]
-                          ? activeModalProject.galleryImages[selectedArtIndex].src
-                          : activeModalProject.mediaSrc || activeModalProject.thumbnailSrc
-                      }
-                      alt={activeModalProject.title[language] || activeModalProject.title.en}
-                      className="w-full h-auto max-h-[500px] object-contain mx-auto"
-                    />
-                  </div>
-                  {activeModalProject.galleryImages && activeModalProject.galleryImages.length > 0 && (
+                <div className="w-full bg-slate-950 rounded-xl overflow-hidden flex flex-col items-center justify-center p-3 sm:p-5 space-y-4 border border-slate-800">
+                  {activeModalProject.id === 'concept-artworks' ? (
                     <>
-                      {activeModalProject.galleryImages[selectedArtIndex]?.caption && (
-                        <p className="text-xs text-slate-300 text-center">
-                          {activeModalProject.galleryImages[selectedArtIndex].caption![language] ||
-                            activeModalProject.galleryImages[selectedArtIndex].caption!.en}
-                        </p>
-                      )}
-                      <div className="flex items-center justify-center flex-wrap gap-2">
-                        {activeModalProject.galleryImages.map((g, idx) => (
+                      <img
+                        src={`/portfolio_assets/concept-artwork-${selectedArtIndex + 1}.png`}
+                        alt={`${activeModalProject.title[language] || activeModalProject.title.en} ${selectedArtIndex + 1}`}
+                        className="max-h-[520px] w-auto max-w-full object-contain rounded-lg shadow-xl"
+                      />
+                      <div className="flex items-center gap-2 pt-2">
+                        {[0, 1, 2].map((idx) => (
                           <button
                             key={idx}
                             type="button"
                             onClick={() => setSelectedArtIndex(idx)}
-                            className={`relative w-20 h-12 rounded-lg overflow-hidden border-2 transition-all ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
                               selectedArtIndex === idx
-                                ? 'border-fuchsia-400 scale-105 shadow-lg'
-                                : 'border-slate-700 opacity-70 hover:opacity-100'
+                                ? 'bg-sky-500 text-slate-950 shadow-md'
+                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                             }`}
                           >
-                            <img src={g.src} alt={`Slide ${idx + 1}`} className="w-full h-full object-cover" />
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>{isEn ? `Artwork #${idx + 1}` : `Ilustración #${idx + 1}`}</span>
                           </button>
                         ))}
                       </div>
                     </>
+                  ) : (
+                    <div className="w-full flex flex-col items-center space-y-2">
+                      <div className="w-full rounded-lg overflow-hidden border border-slate-800 shadow-2xl bg-slate-900">
+                        <img
+                          src={activeModalProject.mediaSrc || activeModalProject.thumbnailSrc}
+                          alt={activeModalProject.title[language] || activeModalProject.title.en}
+                          className="w-full h-auto max-h-[560px] object-contain mx-auto"
+                        />
+                      </div>
+                      <div className="w-full flex items-center justify-between text-xs text-slate-400 px-1 pt-1">
+                        <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                          <Globe className="w-3.5 h-3.5" />
+                          <span>{isEn ? 'Production Telematics UI Interface' : 'Interfaz de Producción en Vivo'}</span>
+                        </span>
+                        {activeModalProject.externalUrl && (
+                          <a
+                            href={activeModalProject.externalUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sky-400 hover:text-sky-300 font-semibold inline-flex items-center gap-1 underline underline-offset-2"
+                          >
+                            <span>{isEn ? 'Launch Platform Live' : 'Abrir Plataforma en Vivo'}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
                   )}
                 </div>
               ) : null}
 
-              {/* Always show compact clickable Thumbnails & Pop-Ups strip below Video when in Video mode */}
-              {modalViewMode === 'primary' &&
-                activeModalProject.mediaType === 'video' &&
-                activeModalProject.galleryImages &&
-                activeModalProject.galleryImages.length > 0 && (
-                  <div className="space-y-2.5 pt-1">
-                    <h4 className="text-xs uppercase tracking-wider font-bold text-slate-400 flex items-center gap-2">
-                      <Images className="w-4 h-4 text-sky-500" />
-                      <span>
-                        {isEn
-                          ? 'Thumbnails, Captures & Pop-Up Screens (Click to Inspect)'
-                          : 'Miniaturas, Capturas y Pantallas Pop-Up (Haz clic para ampliar)'}
-                      </span>
-                    </h4>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {activeModalProject.galleryImages.map((img, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => {
-                            setSelectedArtIndex(i);
-                            setModalViewMode('gallery');
-                          }}
-                          className="group/gal text-left relative rounded-xl overflow-hidden border border-slate-200 hover:border-sky-500 bg-slate-950 shadow-sm flex flex-col transition-all"
-                        >
-                          <img
-                            src={img.src}
-                            alt={`Gallery ${i + 1}`}
-                            className="w-full h-32 object-cover group-hover/gal:scale-105 transition-transform duration-300"
-                          />
-                          {img.caption && (
-                            <div className="p-2 bg-slate-900 text-slate-300 text-[11px] leading-snug border-t border-slate-800 line-clamp-2 w-full">
-                              {img.caption[language] || img.caption.en}
-                            </div>
-                          )}
-                        </button>
-                      ))}
-                    </div>
+              {/* Gallery Images Strip */}
+              {activeModalProject.galleryImages && activeModalProject.galleryImages.length > 0 && (
+                <div className="space-y-3 pt-2">
+                  <h4 className="text-xs uppercase tracking-wider font-bold text-slate-400 flex items-center gap-2">
+                    <Monitor className="w-4 h-4 text-sky-400" />
+                    <span>{isEn ? 'Production Workstation & Setup Visuals' : 'Capturas y Estación de Trabajo en Vivo'}</span>
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {activeModalProject.galleryImages.map((img, i) => (
+                      <div key={i} className="group/gal relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 shadow-sm flex flex-col">
+                        <img
+                          src={img.src}
+                          alt={`Gallery ${i + 1}`}
+                          className="w-full h-64 object-contain bg-slate-950 group-hover/gal:scale-[1.02] transition-transform duration-300"
+                        />
+                        {img.caption && (
+                          <div className="p-3 bg-slate-950 text-slate-300 text-xs leading-relaxed border-t border-slate-800">
+                            {img.caption[language] || img.caption.en}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                )}
+                </div>
+              )}
 
               {/* Description & Specs */}
               <div className="space-y-4">
@@ -2955,7 +2485,7 @@ export function PortfolioView({
                   <h4 className="text-xs uppercase tracking-wider font-bold text-slate-400">
                     {isEn ? 'Project Overview' : 'Descripción del Proyecto'}
                   </h4>
-                  <p className="text-sm text-slate-700 leading-relaxed mt-1">
+                  <p className="text-sm text-slate-200 leading-relaxed mt-1">
                     {activeModalProject.description[language] || activeModalProject.description.en}
                   </p>
                 </div>
@@ -2965,13 +2495,26 @@ export function PortfolioView({
                   <h4 className="text-xs uppercase tracking-wider font-bold text-slate-400">
                     {isEn ? 'Technical Highlights' : 'Puntos Técnicos Destacados'}
                   </h4>
-                  <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
-                    {(activeModalProject.highlights[language] || activeModalProject.highlights.en).map((h, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{h}</span>
-                      </li>
-                    ))}
+                  <ul className="mt-2 space-y-2 text-xs text-slate-300 leading-relaxed">
+                    {(activeModalProject.highlights[language] || activeModalProject.highlights.en).map((h, i) => {
+                      const colonIdx = h.indexOf(':');
+                      const hasPrefix = colonIdx > 0 && colonIdx < 60;
+                      return (
+                        <li key={i} className="flex items-start gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                          <span>
+                            {hasPrefix ? (
+                              <>
+                                <strong className="font-semibold text-white">{h.slice(0, colonIdx + 1)}</strong>
+                                {h.slice(colonIdx + 1)}
+                              </>
+                            ) : (
+                              h
+                            )}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
 
@@ -2984,7 +2527,7 @@ export function PortfolioView({
                     {activeModalProject.techStack.map((t, i) => (
                       <span
                         key={i}
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-md ${modalTheme.pillBg}`}
+                        className="text-xs font-semibold bg-slate-800 text-slate-200 px-2.5 py-1 rounded-md border border-slate-700"
                       >
                         {t}
                       </span>
@@ -2992,10 +2535,10 @@ export function PortfolioView({
                   </div>
                 </div>
 
-                {/* Action Links Footer */}
-                <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                {/* External Action Links */}
+                <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 flex-wrap">
-                    {activeModalProject.id === 'tile-absorber-3d' && onSwitchToGame && (
+                    {(activeModalProject.id === 'tile-absorber-3d' || activeModalProject.id === 'fish-feeder-3d') && onSwitchToGame && (
                       <button
                         type="button"
                         onClick={() => {
@@ -3008,7 +2551,7 @@ export function PortfolioView({
                         <span>{isEn ? 'Play Conveyor Realms' : 'Jugar Conveyor Realms'}</span>
                       </button>
                     )}
-                    {activeModalProject.id === 'fish-feeder-3d' && onSwitchToFishFeeder && (
+                    {(activeModalProject.id === 'tile-absorber-3d' || activeModalProject.id === 'fish-feeder-3d') && onSwitchToFishFeeder && (
                       <button
                         type="button"
                         onClick={() => {
@@ -3018,7 +2561,7 @@ export function PortfolioView({
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-md transition-all hover:scale-105"
                       >
                         <Fish className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'Play Fish Feeder' : 'Jugar Fish Feeder'}</span>
+                        <span>{isEn ? '🐟 Play Fish Feeder' : '🐟 Jugar Fish Feeder'}</span>
                       </button>
                     )}
                     {activeModalProject.externalUrl && (
@@ -3026,7 +2569,7 @@ export function PortfolioView({
                         href={activeModalProject.externalUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-sm transition-all"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-sm transition-all"
                       >
                         <span>
                           {activeModalProject.externalLabel
@@ -3038,11 +2581,29 @@ export function PortfolioView({
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     )}
+                    {activeModalProject.channelUrl && (
+                      <a
+                        href={activeModalProject.channelUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-sm transition-all"
+                      >
+                        <Film className="w-3.5 h-3.5" />
+                        <span>
+                          {activeModalProject.channelLabel
+                            ? activeModalProject.channelLabel[language] || activeModalProject.channelLabel.en
+                            : isEn
+                            ? 'Open YouTube Channel'
+                            : 'Abrir Canal de YouTube'}
+                        </span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                     <a
                       href="https://github.com/Orb-lite/Portafolio.git"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-300 transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition-all"
                     >
                       <Github className="w-3.5 h-3.5" />
                       <span>{isEn ? 'Portfolio Repo' : 'Repositorio Portafolio'}</span>
@@ -3052,7 +2613,7 @@ export function PortfolioView({
                   <button
                     type="button"
                     onClick={() => setActiveModalProject(null)}
-                    className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                    className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white"
                   >
                     {isEn ? 'Close' : 'Cerrar'}
                   </button>
@@ -3061,13 +2622,6 @@ export function PortfolioView({
             </div>
           </div>
         </div>
-      )}
-      {IS_GDD_PUBLICLY_RELEASED && (
-        <GddShowcaseModal
-          isOpen={isGddModalOpen}
-          onClose={() => setIsGddModalOpen(false)}
-          language={language}
-        />
       )}
     </div>
   );

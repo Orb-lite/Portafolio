@@ -14,6 +14,11 @@ import {
   ExternalHyperlink,
 } from 'docx';
 import { ResumeData } from '../types/resume';
+import {
+  sortCertificationsChronologically,
+  sortEducationChronologically,
+  sortExperiencesChronologically,
+} from './resumeChronology';
 
 export interface ExportDocxOptions {
   fileName?: string;
@@ -317,12 +322,13 @@ export async function exportResumeToDocx(
   }
 
   // ==========================================
-  // 5. PROFESSIONAL EXPERIENCE
+  // 5. PROFESSIONAL EXPERIENCE (Reverse Chronological)
   // ==========================================
-  if (data.experiences && data.experiences.length > 0) {
+  const sortedExperiences = sortExperiencesChronologically(data.experiences || [], language);
+  if (sortedExperiences.length > 0) {
     children.push(createSectionHeading(labels.experience));
 
-    for (const exp of data.experiences) {
+    for (const exp of sortedExperiences) {
       // Role & Dates
       const dateRange = `${exp.startDate} – ${exp.isCurrent ? labels.present : exp.endDate}`;
 
@@ -387,9 +393,10 @@ export async function exportResumeToDocx(
   // ==========================================
   // 6. EDUCATION
   // ==========================================
-  if (data.education && data.education.length > 0) {
+  const sortedEducation = sortEducationChronologically(data.education || []);
+  if (sortedEducation.length > 0) {
     children.push(createSectionHeading(labels.education));
-    for (const edu of data.education) {
+    for (const edu of sortedEducation) {
       children.push(
         new Paragraph({
           spacing: { before: 80, after: 20 },
@@ -445,9 +452,10 @@ export async function exportResumeToDocx(
   // ==========================================
   // 7. CERTIFICATIONS & LANGUAGES
   // ==========================================
-  if (data.certifications && data.certifications.length > 0) {
+  const sortedCertifications = sortCertificationsChronologically(data.certifications || []);
+  if (sortedCertifications.length > 0) {
     children.push(createSectionHeading(labels.certifications));
-    for (const cert of data.certifications) {
+    for (const cert of sortedCertifications) {
       children.push(
         new Paragraph({
           bullet: { level: 0 },
